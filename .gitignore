@@ -22,3 +22,4 @@ coverage/
 # Local evidence may contain personal data; commit only anonymized summaries
 private/
 *.log
+artifacts/
