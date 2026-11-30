@@ -15,7 +15,7 @@ Fixed timing does not adapt to within-experiment demand variation. Camera estima
 Supervisor: Туткышбаева Шырын Сарыбаевна. The allocation is proposed for team agreement.
 
 ## Scope and development status
-One synthetic four-arm junction, through-only NS and EW phases. Deliverables prepared: proposal, 12-paper review, four-system comparison, technology decisions, 16 requirements, architecture, three SVG mockups, constrained controller CLI, a local interactive dashboard connected to the Python controller, and a verification plan. The dashboard supports synthetic queue editing, playback, timing configuration, missing/stale feeds, decision history and JSON export. A separate SUMO/TraCI benchmark now compares bounded Webster, native actuated, raw longest-queue and EWMA/hysteresis policies with paired seeds and exported evidence. Real video inference, validated field geometry/demand, demonstrated real-site effectiveness, stakeholder interviews and substantive supervisor review remain outstanding.
+One synthetic four-arm junction, through-only NS and EW phases. Deliverables prepared: proposal, 12-paper review, four-system comparison, technology decisions, 16 requirements, architecture, three SVG mockups, constrained controller CLI, a local interactive dashboard connected to the Python controller, and a verification plan. The dashboard supports synthetic queue editing, playback, timing configuration, missing/stale feeds, decision history and JSON export. A separate SUMO/TraCI benchmark now compares bounded Webster, native actuated, raw longest-queue and EWMA/hysteresis policies with paired seeds and exported evidence. The separate YOLO11 Vision Studio now processes licensed real video. Manually validated detection/count accuracy, calibrated field geometry/arrival demand, demonstrated real-site effectiveness, stakeholder interviews and substantive supervisor review remain outstanding.
 
 ## Selected and candidate technologies
 Executable prototype: Python 3.10+ standard library, JSON fixtures and unittest. The optional simulation environment pins SUMO/TraCI 1.28.0 in `requirements-sumo.txt`. Target integrations still include a detector selected by a YOLO versus RT-DETR benchmark, ByteTrack initially, FastAPI and SQLite. See [decisions](docs/05-technology-decisions.md).
@@ -65,3 +65,10 @@ Use [CONTRIBUTING.md](CONTRIBUTING.md), real YouTrack IDs, reviewed branches and
 ## Pre-defense 1 submission
 
 [Stage summary, new report and presentation](docs/submissions/pre-defense-1/README.md). Stage snapshot: `pre-defense-1`. Earlier files in `deliverables/` are historical drafts; current user-supplied submission documents are in `docs/submissions/pre-defense-1/`.
+
+
+## YOLO11 Vision Studio (30 November 2026)
+
+Run `./run_vision.command`, then open http://127.0.0.1:8790/. Full setup, demonstration script, source attribution and limitations: [docs/VISION_STUDIO_RU.md](docs/VISION_STUDIO_RU.md).
+
+The separate Vision Studio performs actual YOLO11n inference and ByteTrack tracking on licensed Wikimedia footage. It exports finite-line passage counts, timestamped events, stopped-track image-motion proxies and input/model hashes. Scene polygons and lines are editable. Unobserved approaches remain unknown; incomplete observations trigger the Python controller's fallback. An explicit-assumption adapter replays video passage counts in the existing synthetic SUMO geometry with four policies and three paired seeds. This is not surveyed geometry, validated upstream arrival demand, manual detector validation or demonstrated real-intersection effectiveness. The older October dashboard remains a separate manual-input demonstration.

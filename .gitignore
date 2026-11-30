@@ -23,3 +23,7 @@ coverage/
 private/
 *.log
 artifacts/
+# Downloaded CV data, model weights and inference results
+media/
+models/
+*.pt

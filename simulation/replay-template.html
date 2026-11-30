@@ -23,6 +23,7 @@ if(raw.trim().startsWith('__')){
  return;
 }
 const data=JSON.parse(raw),$=id=>document.getElementById(id);
+if(data.provenance)document.querySelector('.notice').textContent='Запись выполненного запуска SUMO. Геометрия: '+data.provenance.geometry+'. Спрос: '+data.provenance.demand+'. Это воспроизведение симуляции, не управление светофором в исходном видео.';
 const labels={webster:'Webster',actuated:'SUMO actuated',longest_queue:'Longest queue',smoothed_hysteresis:'H2 · EWMA + hysteresis'};
 const reasons={minimum_green:'Удерживаем минимальный зелёный.',higher_opposing_queue:'Очередь противоположного направления больше порога — начинаем переход.',maximum_green:'Достигнут максимум зелёного — обслуживаем другое направление.',yellow_clearance:'Выдерживаем жёлтый.',yellow_complete:'Жёлтый закончился — включаем все красные.',all_red_clearance:'Выдерживаем интервал всех красных.',all_red_complete:'Переход окончен — противоположной группе дан зелёный.',hold:'Продолжаем зелёный: оснований для переключения нет.',native_webster:'Фиксированный цикл Уэбстера; очередь не меняет решение.',native_actuated:'Штатное actuated-управление SUMO по разрывам потока.'};
 let index=0,playing=false,last=0,carry=0;

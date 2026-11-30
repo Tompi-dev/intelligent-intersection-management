@@ -1,0 +1,22 @@
+{
+  "montreal": {
+    "title": "Sherbrooke \u00d7 Pie-IX, Montr\u00e9al",
+    "author": "Thomas1313",
+    "page": "https://commons.wikimedia.org/wiki/File:Intersection_Pie-IX-Sherbrooke.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Intersection_Pie-IX-Sherbrooke.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "filename": "montreal.webm",
+    "note": "Public street footage, 9 July 2017. A single camera does not necessarily observe every approach."
+  },
+  "san-francisco": {
+    "title": "Market Street, San Francisco",
+    "author": "Editor (YouTube), via Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Street_traffic.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Street_traffic.webm",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "filename": "san-francisco.webm",
+    "note": "Public street footage, 28 May 2011. Camera coverage must be calibrated separately."
+  }
+}
