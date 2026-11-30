@@ -219,9 +219,14 @@ def run(c,rows,t,plan,mapping,out,seed,policy,noise,trajectories=False):
                 # Extend native phase hold; controller owns each clearance deadline.
                 conn.trafficlight.setPhaseDuration('J',100000)
                 reason=decision['reason']
+            # Native TLS events for time t execute inside simulationStep(t+1).
+            # Read the applied signal after the step and label it with t, which
+            # also matches the FCD timestep. Reading before the first step adds
+            # a spurious second to the first native green in the audit/replay.
+            conn.simulationStep()
             signal=conn.trafficlight.getRedYellowGreenState('J');audit.step(now,signal)
             log.append(dict(time_s=now,signals=signal,reason=reason,**queues))
-            conn.simulationStep();now=conn.simulation.getTime()
+            now=conn.simulation.getTime()
             for vid in conn.simulation.getDepartedIDList():
                 departed.add(vid)
                 if vid in cohort:insertion[vid]=max(0,now-1-demand[vid]);start[vid]=now-1
