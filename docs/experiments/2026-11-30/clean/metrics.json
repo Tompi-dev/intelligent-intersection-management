@@ -1,0 +1,482 @@
+[
+  {
+    "policy": "actuated",
+    "seed": 1,
+    "cohort_vehicles": 312,
+    "arrived": 312,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 6.301766025641026,
+    "mean_completed_travel_s": 59.791666666666664,
+    "mean_queue_vehicles": 3.7041666666666666,
+    "max_queue_vehicles": 13,
+    "phase_changes": 25,
+    "transition_violations": 0,
+    "observed_until_s": 611.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "3ad953e601ced57614d341173e9973ebafad86bbfc438f130def6b8d3a6ed0d0",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "longest_queue",
+    "seed": 1,
+    "cohort_vehicles": 312,
+    "arrived": 312,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 14.978048076923077,
+    "mean_completed_travel_s": 77.97435897435898,
+    "mean_queue_vehicles": 8.514583333333333,
+    "max_queue_vehicles": 23,
+    "phase_changes": 33,
+    "transition_violations": 0,
+    "observed_until_s": 641.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "3ad953e601ced57614d341173e9973ebafad86bbfc438f130def6b8d3a6ed0d0",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "smoothed_hysteresis",
+    "seed": 1,
+    "cohort_vehicles": 312,
+    "arrived": 312,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 8.70561217948718,
+    "mean_completed_travel_s": 65.23076923076923,
+    "mean_queue_vehicles": 4.822916666666667,
+    "max_queue_vehicles": 17,
+    "phase_changes": 27,
+    "transition_violations": 0,
+    "observed_until_s": 625.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "3ad953e601ced57614d341173e9973ebafad86bbfc438f130def6b8d3a6ed0d0",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "webster",
+    "seed": 1,
+    "cohort_vehicles": 312,
+    "arrived": 312,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 26.606253205128205,
+    "mean_completed_travel_s": 88.88141025641026,
+    "mean_queue_vehicles": 13.727083333333333,
+    "max_queue_vehicles": 36,
+    "phase_changes": 24,
+    "transition_violations": 0,
+    "observed_until_s": 694.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "3ad953e601ced57614d341173e9973ebafad86bbfc438f130def6b8d3a6ed0d0",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "actuated",
+    "seed": 2,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 8.303961661341853,
+    "mean_completed_travel_s": 62.83067092651757,
+    "mean_queue_vehicles": 5.095833333333333,
+    "max_queue_vehicles": 15,
+    "phase_changes": 21,
+    "transition_violations": 0,
+    "observed_until_s": 605.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "6cd93a36130ca76e42baa20a84a825015d8e2f1abdbdd9d81661f54ad2aa1cdf",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "longest_queue",
+    "seed": 2,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 15.153801916932908,
+    "mean_completed_travel_s": 78.69968051118211,
+    "mean_queue_vehicles": 8.922916666666667,
+    "max_queue_vehicles": 23,
+    "phase_changes": 32,
+    "transition_violations": 0,
+    "observed_until_s": 624.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "6cd93a36130ca76e42baa20a84a825015d8e2f1abdbdd9d81661f54ad2aa1cdf",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "smoothed_hysteresis",
+    "seed": 2,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 8.815143769968051,
+    "mean_completed_travel_s": 66.15015974440895,
+    "mean_queue_vehicles": 5.2625,
+    "max_queue_vehicles": 17,
+    "phase_changes": 27,
+    "transition_violations": 0,
+    "observed_until_s": 619.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "6cd93a36130ca76e42baa20a84a825015d8e2f1abdbdd9d81661f54ad2aa1cdf",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "webster",
+    "seed": 2,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 26.767220447284345,
+    "mean_completed_travel_s": 90.09904153354633,
+    "mean_queue_vehicles": 13.775,
+    "max_queue_vehicles": 37,
+    "phase_changes": 24,
+    "transition_violations": 0,
+    "observed_until_s": 693.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "6cd93a36130ca76e42baa20a84a825015d8e2f1abdbdd9d81661f54ad2aa1cdf",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "actuated",
+    "seed": 3,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 6.8038945686900965,
+    "mean_completed_travel_s": 60.670926517571885,
+    "mean_queue_vehicles": 4.0,
+    "max_queue_vehicles": 14,
+    "phase_changes": 23,
+    "transition_violations": 0,
+    "observed_until_s": 610.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "2e2d7f1d9801bed6b06e308cc9c3d3748b31f6b8fcadf373a9c13b727499f4e2",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "longest_queue",
+    "seed": 3,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 17.075460063897765,
+    "mean_completed_travel_s": 82.98083067092652,
+    "mean_queue_vehicles": 9.758333333333333,
+    "max_queue_vehicles": 25,
+    "phase_changes": 34,
+    "transition_violations": 0,
+    "observed_until_s": 648.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "2e2d7f1d9801bed6b06e308cc9c3d3748b31f6b8fcadf373a9c13b727499f4e2",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "smoothed_hysteresis",
+    "seed": 3,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 8.70485303514377,
+    "mean_completed_travel_s": 65.87859424920129,
+    "mean_queue_vehicles": 5.15,
+    "max_queue_vehicles": 17,
+    "phase_changes": 27,
+    "transition_violations": 0,
+    "observed_until_s": 616.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "2e2d7f1d9801bed6b06e308cc9c3d3748b31f6b8fcadf373a9c13b727499f4e2",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  },
+  {
+    "policy": "webster",
+    "seed": 3,
+    "cohort_vehicles": 313,
+    "arrived": 313,
+    "unfinished": 0,
+    "not_inserted": 0,
+    "mean_cohort_wait_s": 26.922105431309905,
+    "mean_completed_travel_s": 90.0223642172524,
+    "mean_queue_vehicles": 13.872916666666667,
+    "max_queue_vehicles": 40,
+    "phase_changes": 24,
+    "transition_violations": 0,
+    "observed_until_s": 695.0,
+    "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+    "sensor_mode": "SUMO ideal queues",
+    "geometry_evidence": "synthetic",
+    "demand_evidence": "synthetic",
+    "sumo_version": [
+      22,
+      "SUMO 1.28.0"
+    ],
+    "routes_sha256": "2e2d7f1d9801bed6b06e308cc9c3d3748b31f6b8fcadf373a9c13b727499f4e2",
+    "webster": {
+      "greens_s": [
+        24,
+        23
+      ],
+      "cycle_s": 57,
+      "raw_cycle_s": 56.84210526315789,
+      "critical_ratios": [
+        0.3259259259259259,
+        0.32222222222222224
+      ],
+      "saturation_ratio": 0.6481481481481481,
+      "oversaturated": false,
+      "lost_time_assumption_s": 10,
+      "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+    }
+  }
+]
