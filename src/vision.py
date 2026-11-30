@@ -51,14 +51,29 @@ def load_profile(path):
         raise ValueError('Each observed approach needs a queue polygon')
     names = set()
     for g in p['gates']:
+        directions = [g.get('positive_arm'), g.get('negative_arm')]
         if (g['name'] in names or not point(g['a']) or not point(g['b']) or g['a'] == g['b']
-                or g['positive_arm'] not in observed or g['negative_arm'] not in observed
-                or g['positive_arm'] == g['negative_arm']):
+                or any(a is not None and a not in observed for a in directions)
+                or not any(directions) or directions[0] == directions[1]):
             raise ValueError('Invalid counting line')
         names.add(g['name'])
     for key in ('stationary_norm_s', 'stationary_dwell_s', 'line_deadband', 'bin_s'):
         if not isinstance(p[key], (int, float)) or not math.isfinite(p[key]) or p[key] <= 0:
             raise ValueError(key + ' must be positive and finite')
+    if p.get('model','yolo11n.pt') not in ('yolo11n.pt','yolo11n-obb.pt'):
+        raise ValueError('Only official YOLO11n detection/OBB weights are supported')
+    size = p.get('inference_imgsz', 640)
+    if isinstance(size, bool) or not isinstance(size, int) or not 320 <= size <= 1280 or size % 32:
+        raise ValueError('inference_imgsz must be a multiple of 32 between 320 and 1280')
+    if p.get('processing_width',960) not in (960,1920):
+        raise ValueError('processing_width must be 960 or 1920')
+    crop_arms=set()
+    for crop in p.get('approach_crops',[]):
+        rect=crop['rect']
+        if (crop['arm'] not in observed or crop['arm'] in crop_arms or len(rect)!=4
+                or not point(rect[:2]) or not point(rect[2:]) or rect[0]>=rect[2] or rect[1]>=rect[3]):
+            raise ValueError('Invalid or repeated approach crop')
+        crop_arms.add(crop['arm'])
     return p
 
 
@@ -91,6 +106,50 @@ def crosses_segment(old, new, gate):
     return 0 <= t <= 1 and 0 <= s <= 1
 
 
+def project(point, matrix):
+    x, y = point
+    den = matrix[2][0]*x + matrix[2][1]*y + matrix[2][2]
+    if abs(den) < 1e-10:
+        raise ValueError('Invalid scene projection')
+    return [(matrix[0][0]*x+matrix[0][1]*y+matrix[0][2])/den,
+            (matrix[1][0]*x+matrix[1][1]*y+matrix[1][2])/den]
+
+
+class SceneRegistration:
+    """SIFT/RANSAC reference registration for a moving/zooming camera.
+
+    This compensates image motion, not metric perspective or road elevation.
+    A failed match invalidates measurements instead of assuming an empty road.
+    """
+    def __init__(self, reference):
+        import cv2
+        self.cv = cv2
+        self.features = cv2.SIFT_create(nfeatures=1200)
+        self.keypoints, self.descriptors = self.features.detectAndCompute(reference, None)
+        self.matcher = cv2.BFMatcher(cv2.NORM_L2)
+        self.h, self.w = reference.shape[:2]
+
+    def match(self, image):
+        import numpy as np
+        kp, descriptors = self.features.detectAndCompute(image, None)
+        if descriptors is None or self.descriptors is None:
+            return None, None
+        pairs = self.matcher.knnMatch(self.descriptors, descriptors, k=2)
+        good = [a for pair in pairs if len(pair)==2 for a,b in [pair] if a.distance < .7*b.distance]
+        if len(good) < 12:
+            return None, None
+        src = np.float32([self.keypoints[m.queryIdx].pt for m in good]).reshape(-1,1,2)
+        dst = np.float32([kp[m.trainIdx].pt for m in good]).reshape(-1,1,2)
+        h, mask = self.cv.findHomography(src, dst, self.cv.RANSAC, 3)
+        if h is None or mask.sum()<10 or mask.mean()<.3 or not np.isfinite(h).all():
+            return None, None
+        d = np.diag([self.w,self.h,1])
+        normalized = np.linalg.inv(d) @ h @ d
+        if not .2 < abs(np.linalg.det(normalized[:2,:2])) < 8:
+            return None, None
+        return normalized.tolist(), np.linalg.inv(normalized).tolist()
+
+
 class Measurements:
     def __init__(self, profile):
         self.p = profile
@@ -110,7 +169,7 @@ class Measurements:
             if track not in self.unique:
                 self.unique.add(track); self.classes[d['class']] += 1
             box = d['box']
-            anchor = ((box[0] + box[2]) / 2, box[3])
+            anchor = d.get('reference_anchor', ((box[0] + box[2]) / 2, box[3]))
             previous = self.tracks.get(track)
             still_since = None
             if previous and 0 < now - previous['time'] <= 1:
@@ -118,11 +177,12 @@ class Measurements:
                 if speed <= self.p['stationary_norm_s']:
                     still_since = previous['still_since'] if previous['still_since'] is not None else previous['time']
             stopped = still_since is not None and now - still_since >= self.p['stationary_dwell_s']
-            matches = [z['arm'] for z in self.p['zones'] if inside(anchor, z['polygon'])]
+            matches = [z['arm'] for z in self.p['zones'] if inside(anchor, z['polygon']) and (not d.get('approach') or z['arm']==d['approach'])]
             if stopped and len(set(matches)) == 1:
                 queues[matches[0]] += 1
             d['stopped'] = stopped
             for gate in self.p['gates']:
+                if d.get('approach') and d['approach'] not in (gate['positive_arm'],gate['negative_arm']):continue
                 key = (track, gate['name'])
                 side = line_side(anchor, gate, self.p['line_deadband'])
                 old = self.sides.get(key)
@@ -131,9 +191,10 @@ class Measurements:
                             and now - old['time'] <= 1.5
                             and crosses_segment(old['point'], anchor, gate)):
                         arm = gate['positive_arm'] if side > 0 else gate['negative_arm']
-                        self.events.append(dict(time_s=round(now, 3), arm=arm, track_id=track,
-                                                vehicle_class=d['class'], gate=gate['name']))
-                        self.counted.add(key)
+                        if arm is not None:
+                            self.events.append(dict(time_s=round(now, 3), arm=arm, track_id=track,
+                                                    vehicle_class=d['class'], gate=gate['name']))
+                            self.counted.add(key)
                     self.sides[key] = dict(side=side, point=anchor, time=now)
             self.tracks[track] = dict(point=anchor, time=now, still_since=still_since)
         self.tracks = {k: v for k, v in self.tracks.items() if now - v['time'] <= 5}
@@ -164,7 +225,7 @@ def export_counts(folder, events, duration, profile, source):
         for arm in profile['observed_arms']:
             rows.append(dict(start_s=start, end_s=end, arm=arm,
                 count=sum(e['arm'] == arm and start <= e['time_s'] < end for e in events),
-                source=source['page'] + '; YOLO11 count-line throughput, unvalidated'))
+                source=source['page'] + '; YOLO11 ' + profile.get('count_semantics', 'count-line throughput') + ', unvalidated'))
         start = end
     with (folder / 'counts.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=['start_s', 'end_s', 'arm', 'count', 'source'])
@@ -172,7 +233,7 @@ def export_counts(folder, events, duration, profile, source):
 
 
 def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None,
-            device='cpu', model_path='models/yolo11n.pt', progress=None):
+            device='cpu'):
     import cv2
     import torch
     from ultralytics import YOLO
@@ -187,6 +248,9 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
     status = lambda **kw: write_json(out / 'status.json', kw)
     status(state='processing', progress=0, message='Normalizing video timestamps; loading YOLO11n + ByteTrack')
     started = time.monotonic()
+    pipeline_source = Path(__file__).read_text()
+    pipeline_hash = hashlib.sha256(pipeline_source.encode()).hexdigest()
+    (out / 'pipeline-source.py').write_text(pipeline_source)
     cap = None
     try:
         preview = out / 'video.mp4'
@@ -195,7 +259,7 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
         command = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(Path(video).resolve())]
         if max_seconds:
             command += ['-t', str(max_seconds)]
-        command += ['-an', '-vf', 'scale=960:-2', '-r', '30', '-c:v', 'libx264',
+        command += ['-an', '-vf', f"scale={profile.get('processing_width',960)}:-2", '-r', '30', '-c:v', 'libx264',
                     '-preset', 'fast', '-crf', '24', '-movflags', '+faststart', str(preview)]
         with (out / 'encode.log').open('w') as encode_log:
             subprocess.run(command, stdout=subprocess.DEVNULL, stderr=encode_log, check=True)
@@ -207,19 +271,22 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
         limit = total
         stride = max(1, round(fps / sample_fps))
         duration = limit / fps
-        weights = ROOT / model_path
+        weights = ROOT / 'models' / profile.get('model','yolo11n.pt')
+        class_names = {9:'large vehicle',10:'small vehicle'} if '-obb' in weights.name else VEHICLES
         weights.parent.mkdir(parents=True, exist_ok=True)
         # Official Ultralytics weights only. No cloud API or video upload.
         if not weights.exists():
-            downloaded = YOLO('yolo11n.pt')
+            downloaded = YOLO(weights.name)
             import shutil
             shutil.move(str(downloaded.ckpt_path), weights)
         model = YOLO(str(weights))
+        crop_models = {crop['arm']: YOLO(str(weights)) for crop in profile.get('approach_crops', [])}
         measurements = Measurements(profile)
         controller = SmoothedController()
         frames = []
         cpu_times = []
         number = 0
+        registration = None
         while number < limit:
             ok, frame = cap.read()
             if not ok:
@@ -227,23 +294,63 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
             if number % stride:
                 number += 1; continue
             now = number / fps
+            transform = [[1,0,0],[0,1,0],[0,0,1]]
+            inverse = transform
+            if profile.get('register_camera'):
+                if registration is None:
+                    registration = SceneRegistration(frame)
+                else:
+                    transform, inverse = registration.match(frame)
             t0 = time.monotonic()
-            r = model.track(frame, persist=True, tracker='bytetrack.yaml', classes=list(VEHICLES),
-                            conf=0.20, iou=0.5, imgsz=640, device=device, verbose=False)[0]
-            cpu_times.append((time.monotonic() - t0) * 1000)
             h, w = frame.shape[:2]
-            boxes = r.boxes
-            ids = boxes.id.int().cpu().tolist() if boxes.id is not None else [None] * len(boxes)
-            detections = [dict(id=track, box=[round(x / (w if i % 2 == 0 else h), 5) for i, x in enumerate(box)],
-                               confidence=round(conf, 3), **{'class': VEHICLES[int(cls)]})
-                for box, track, conf, cls in zip(boxes.xyxy.cpu().tolist(), ids,
-                    boxes.conf.cpu().tolist(), boxes.cls.cpu().tolist())]
-            queues = measurements.step(now, detections)
+            detections = []
+            regions = profile.get('approach_crops') or [dict(arm=None,rect=[0,0,1,1])]
+            for region_number, region in enumerate(regions):
+                x0,y0,x1,y1=region['rect']
+                corners = [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]
+                if region['arm'] and transform is not None:
+                    corners=[project(p,transform) for p in corners]
+                left=max(0,int(min(p[0] for p in corners)*w));right=min(w,int(max(p[0] for p in corners)*w))
+                top=max(0,int(min(p[1] for p in corners)*h));bottom=min(h,int(max(p[1] for p in corners)*h))
+                if right-left<32 or bottom-top<32:continue
+                detector=crop_models.get(region['arm'],model)
+                r=detector.track(frame[top:bottom,left:right],persist=True,tracker='bytetrack.yaml',classes=list(class_names),
+                    conf=0.20,iou=0.5,imgsz=profile.get('inference_imgsz',640),device=device,verbose=False)[0]
+                boxes=r.obb if r.obb is not None else r.boxes
+                ids=boxes.id.int().cpu().tolist() if boxes.id is not None else [None]*len(boxes)
+                for detection_index,(box,track,conf,cls) in enumerate(zip(boxes.xyxy.cpu().tolist(),ids,boxes.conf.cpu().tolist(),boxes.cls.cpu().tolist())):
+                    global_box=[(box[i]+(left if i%2==0 else top))/(w if i%2==0 else h) for i in range(4)]
+                    detections.append(dict(id=(track+region_number*100000) if track is not None else None,
+                        box=[round(v,5) for v in global_box],confidence=round(conf,3),
+                        **{'class':class_names[int(cls)]},approach=region['arm']))
+                    if r.obb is not None:
+                        corners=r.obb.xyxyxyxy[detection_index].cpu().tolist()
+                        detections[-1]['polygon']=[[round((x+left)/w,5),round((y+top)/h,5)] for x,y in corners]
+            cpu_times.append((time.monotonic() - t0) * 1000)
+            if inverse is not None:
+                for d in detections:
+                    box = d['box']
+                    # Aerial profiles use box centres, road-level profiles use feet.
+                    anchor = [(box[0]+box[2])/2, (box[1]+box[3])/2 if profile.get('anchor')=='centre' else box[3]]
+                    d['reference_anchor'] = project(anchor, inverse)
+                queues = measurements.step(now, detections)
+            else:
+                queues = {a: None for a in ARMS}
+            if transform is not None:
+                for zone in profile['zones']:
+                    projected = [project(p, transform) for p in zone['polygon']]
+                    if not all(0 <= x <= 1 and 0 <= y <= 1 for x,y in projected):
+                        queues[zone['arm']] = None
+                for gate in profile['gates']:
+                    if not all(0 <= x <= 1 and 0 <= y <= 1 for x,y in [project(gate['a'],transform),project(gate['b'],transform)]):
+                        for arm in (gate['positive_arm'],gate['negative_arm']):
+                            if arm is not None: queues[arm] = None
             # Partial coverage cannot silently become four empty approaches.
             observation = dict(timestamp_s=now, queues=queues) if all(v is not None for v in queues.values()) else None
             decision = controller.tick(now, observation)
             frames.append(dict(time_s=round(now, 4), detections=detections, queues=queues,
-                               cumulative=len(measurements.events), decision=decision))
+                               cumulative=len(measurements.events), decision=decision,
+                               scene_transform=transform))
             if len(frames) == 1:
                 cv2.imwrite(str(out / 'poster.jpg'), frame)
             if len(frames) % 20 == 0:
@@ -260,17 +367,24 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
                 by_class=dict(measurements.classes), by_arm=dict(Counter(e['arm'] for e in measurements.events)),
                 mean_inference_ms=round(sum(cpu_times) / len(cpu_times), 2),
                 elapsed_s=round(time.monotonic() - started, 2)),
-            manifest=dict(model='YOLO11n COCO-pretrained', tracker='ByteTrack', device=device,
+            manifest=dict(model='YOLO11n-OBB DOTAv1-pretrained' if '-obb' in weights.name else 'YOLO11n COCO-pretrained', tracker='ByteTrack', device=device,
                 torch_version=torch.__version__, video_sha256=sha(video), model_sha256=sha(weights),
-                profile_sha256=sha(profile_path), pipeline_sha256=sha(__file__), source_commit=git.stdout.strip(),
+                profile_sha256=sha(profile_path), pipeline_sha256=pipeline_hash, source_commit=git.stdout.strip(),
                 model_license='Ultralytics AGPL-3.0 / Enterprise',
                 working_tree_dirty=bool(subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.strip()),
-                video_changes='Resized to 960px, normalized to 30 fps; audio removed; detections displayed as separate overlay',
+                video_changes=f"Resized to {profile.get('processing_width',960)}px, normalized to 30 fps; audio removed; detections displayed as separate overlay",
                 accuracy_validated=False, geometry_validated=False,
-                count_semantics='Cross-section passages; not calibrated upstream arrival demand',
+                count_semantics=profile.get('count_semantics', 'Cross-section passages; not calibrated upstream arrival demand'),
+                camera_registration='SIFT/RANSAC reference image, no metric calibration' if profile.get('register_camera') else 'None; static-camera assumption',
+                track_scope='Independent approach crop trackers with namespaced IDs' if crop_models else 'Full-frame tracker',
+                registration_failures=sum(f['scene_transform'] is None for f in frames),
+                incomplete_coverage_arms=[a for a in ARMS if any(f['queues'][a] is None for f in frames)],
                 queue_semantics='Stopped tracks in polygons using normalized pixel motion, no metric calibration',
                 unknown_arms=[a for a in ARMS if a not in profile['observed_arms']]))
         write_json(out / 'result.json', result)
+        with (out / 'coverage.csv').open('w', newline='') as f:
+            writer = csv.writer(f); writer.writerow(['time_s', *ARMS])
+            writer.writerows([frame['time_s'], *[int(frame['queues'][a] is not None) for a in ARMS]] for frame in frames)
         with (out / 'events.csv').open('w', newline='') as f:
             writer = csv.DictWriter(f, fieldnames=['time_s', 'arm', 'track_id', 'vehicle_class', 'gate'])
             writer.writeheader(); writer.writerows(measurements.events)
@@ -286,7 +400,7 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--source', default='montreal', choices=['montreal', 'san-francisco'])
+    p.add_argument('--source', default='montreal', choices=['montreal', 'san-francisco', 'aerial'])
     p.add_argument('--profile', type=Path, default=ROOT / 'vision/montreal.json')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--device', default='cpu')
@@ -305,7 +419,7 @@ def main():
     else:
         video, source = fetch_source(a.source)
     result = process(video, a.profile, a.out, source, device=a.device,
-                     sample_fps=a.sample_fps, max_seconds=a.max_seconds)
+                     sample_fps=a.sample_fps, max_seconds=a.max_seconds or source.get('default_max_seconds'))
     print(json.dumps(result['summary'], indent=2))
 
 

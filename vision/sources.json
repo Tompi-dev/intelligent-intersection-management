@@ -18,5 +18,16 @@
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "filename": "san-francisco.webm",
     "note": "Public street footage, 28 May 2011. Camera coverage must be calibrated separately."
+  },
+  "aerial": {
+    "title": "Aerial four-way intersection \u00b7 Taryn Elliott",
+    "author": "Taryn Elliott / Pexels",
+    "page": "https://www.pexels.com/video/traffic-on-an-intersection-road-in-a-city-3121459/",
+    "url": "https://videos.pexels.com/video-files/3121459/3121459-uhd_3840_2160_24fps.mp4",
+    "filename": "aerial.mp4",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/",
+    "default_max_seconds": 18,
+    "note": "First 18 seconds used for a four-approach arrival-boundary demonstration. Short, moving-camera footage; scene registration enabled."
   }
 }

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import cv2
-from src.vision import write_json
+from src.vision import write_json, project
 
 
 def main():
@@ -26,9 +26,13 @@ def main():
             cap.set(cv2.CAP_PROP_POS_MSEC,f['time_s']*1000)
             ok,image=cap.read()
             if not ok:raise RuntimeError('Unable to read corresponding video frame')
+            image=cv2.resize(image,(960,540))
             for gate in data['profile']['gates']:
-                cv2.line(image,tuple(int(x*s) for x,s in zip(gate['a'],(960,540))),
-                    tuple(int(x*s) for x,s in zip(gate['b'],(960,540))),(180,220,110),2)
+                matrix=f.get('scene_transform')
+                if matrix is None:continue
+                a0,b0=project(gate['a'],matrix),project(gate['b'],matrix)
+                cv2.line(image,tuple(int(x*s) for x,s in zip(a0,(960,540))),
+                    tuple(int(x*s) for x,s in zip(b0,(960,540))),(180,220,110),2)
             for d in f['detections']:
                 x,y,r,b=[int(n*(960 if i%2==0 else 540)) for i,n in enumerate(d['box'])]
                 colour=(110,180,240) if d['stopped'] else (235,170,195)
@@ -38,7 +42,7 @@ def main():
             layer=image.copy();cv2.rectangle(layer,(0,0),(960,52),(40,30,48),-1)
             cv2.rectangle(layer,(0,497),(960,540),(40,30,48),-1)
             image=cv2.addWeighted(layer,.88,image,.12,0)
-            cv2.putText(image,'INTERSECTION LAB   /   YOLO11n + ByteTrack',(22,33),cv2.FONT_HERSHEY_SIMPLEX,.65,(237,224,250),1,cv2.LINE_AA)
+            cv2.putText(image,'INTERSECTION LAB   /   '+data['manifest']['model']+' + ByteTrack',(22,33),cv2.FONT_HERSHEY_SIMPLEX,.65,(237,224,250),1,cv2.LINE_AA)
             label=f"VIDEO t={f['time_s']:.1f}s   |   {f['cumulative']} line passages   |   {len(f['detections'])} detections"
             cv2.putText(image,label,(22,521),cv2.FONT_HERSHEY_SIMPLEX,.48,(237,224,250),1,cv2.LINE_AA)
             writer.write(image)

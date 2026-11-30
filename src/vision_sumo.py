@@ -11,7 +11,7 @@ from src.vision import ARMS, ROOT, write_json
 
 def prepare(run_dir, out, allow_partial=False):
     result = json.loads((run_dir / 'result.json').read_text())
-    unknown = result['manifest']['unknown_arms']
+    unknown = result['manifest'].get('incomplete_coverage_arms', result['manifest']['unknown_arms'])
     if unknown and not allow_partial:
         raise ValueError('Unknown approaches: ' + ', '.join(unknown) + '. Explicit --assume-unobserved-zero is required for an illustrative replay.')
     duration = math.ceil(result['duration_s'])
@@ -20,7 +20,7 @@ def prepare(run_dir, out, allow_partial=False):
     config = json.loads((ROOT / 'simulation/demo.json').read_text())
     config.update(name='video-count-replay-synthetic-geometry', warmup_s=0,
         demand_evidence='field', demand_source=result['source']['page'] +
-        '; YOLO11 line-passage estimates, not manual truth or calibrated arrival demand. ' +
+        '; YOLO11 estimates: ' + result['manifest'].get('count_semantics', 'line passages') + '. Not manual truth. ' +
         ('UNOBSERVED APPROACHES ASSUMED EMPTY: ' + ', '.join(unknown) if unknown else 'All configured approaches observed.'))
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / 'config.json', config)
@@ -34,7 +34,9 @@ def prepare(run_dir, out, allow_partial=False):
                     count=sum(e['arm'] == arm and start <= e['time_s'] < end for e in result['events']),
                     source=config['demand_source']))
     write_json(out / 'assumptions.json', dict(unknown_arms_assumed_empty=unknown,
-        geometry='Original synthetic through-only fixture; NOT the Montréal intersection',
+        geometry='Original synthetic through-only fixture; NOT the filmed intersection',
+        initial_queues='Not transferred from footage; simulation starts empty',
+        control_observations='SUMO ideal queues, not video queue estimates',
         demand='CV passage-count replay; not validated upstream arrival demand',
         observed_video_sha256=result['manifest']['video_sha256']))
     return out / 'config.json', out / 'counts.csv'

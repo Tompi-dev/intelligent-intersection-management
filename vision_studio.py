@@ -41,8 +41,8 @@ def job(run, payload):
         profile_path = RUNS / (run + '-profile.json')
         write_json(profile_path, payload['profile'])
         load_profile(profile_path)
-        process(video, profile_path, out, source, sample_fps=10,
-                device='cpu', max_seconds=payload.get('max_seconds'))
+        process(video, profile_path, out, source, sample_fps=5 if payload['source']=='aerial' else 10,
+                device='cpu', max_seconds=payload.get('max_seconds') or source.get('default_max_seconds'))
     except Exception as exc:
         out.mkdir(parents=True, exist_ok=True)
         write_json(out / 'status.json', dict(state='error', message=str(exc), progress=0))

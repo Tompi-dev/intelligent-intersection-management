@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from src.vision import Measurements, inside, crosses_segment, line_side, load_profile, export_counts, ROOT
+from src.vision import Measurements, inside, crosses_segment, line_side, load_profile, export_counts, project, ROOT
 from src.vision_sumo import prepare
 
 
@@ -23,6 +23,21 @@ class VisionTests(unittest.TestCase):
         for t,x in enumerate([.6,.5,.6,.5]):m.step(t*.1,[detection(x)])
         self.assertEqual(len(m.events),1)
         self.assertEqual(m.events[0]['arm'],'E')
+
+    def test_one_way_gate_ignores_departures(self):
+        self.p['gates'][0]['negative_arm']=None
+        m=Measurements(self.p);m.step(0,[detection(.5)]);m.step(.1,[detection(.6)])
+        self.assertEqual(m.events,[])
+
+    def test_camera_registration_projects_normalized_coordinates(self):
+        h=[[1.2,0,-.1],[0,1.2,-.1],[0,0,1]]
+        self.assertEqual(project([.5,.5],h),[.5,.5])
+        self.assertAlmostEqual(project([.75,.75],h)[0],.8)
+
+    def test_aerial_profile_covers_four_approaches(self):
+        p=load_profile(ROOT/'vision/aerial.json')
+        self.assertEqual(set(p['observed_arms']),{'N','S','E','W'})
+        self.assertEqual(len(p['gates']),4)
 
     def test_reverse_crossing_direction(self):
         m=Measurements(self.p);m.step(0,[detection(.5)]);m.step(.1,[detection(.6)])
