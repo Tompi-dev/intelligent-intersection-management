@@ -11,6 +11,7 @@ The roadmap screenshot requested board restart (28 November 2026), SUMO with fie
 | IIM-17 | Field geometry and permissioned video arrival counts | Aida / aidakentay666 | 20 Dec 2026; no field dataset supplied yet |
 | IIM-18 | SUMO/TraCI and baseline experiment | Tomiris / admin | 20 Dec 2026; synthetic implementation executed, full field acceptance pending |
 | IIM-19 | Longest-queue + H2 and evaluation | Tomiris / admin; independent evaluation/review Aisana / Kuanyshbek | 31 Jan 2027; implementation exercised, full experiment/review pending |
+| IIM-20 | Independent H2 review and held-out paired evaluation | Aisana / Kuanyshbek | 31 Jan 2027; assigned, actual review and experiment pending |
 
 Existing student accounts remain assigned to the IIM project. On 30 November an authorized system invitation was sent to the supervisor and a custom `IIM Supervisor Viewer` role was assigned **only to IIM**, allowing basic project, issue, issue-comment, article and article-comment reading. No edit/admin privileges were granted. Invitation acceptance and receipt were not confirmed. No substantive supervisor message or feedback is claimed. Repository access requires the supervisor's GitHub account and a separate invitation; YouTrack access does not provide GitHub access.
 
