@@ -13,7 +13,16 @@
 <script id="data" type="application/json">__SUMO_DATA__</script>
 <script>
 'use strict';
-const data=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+(function(){
+const raw=document.getElementById('data').textContent;
+if(raw.trim().startsWith('__')){
+ const notice=document.querySelector('.notice');
+ notice.innerHTML='<b>Открыт шаблон без данных.</b><br>Для показа открой готовую запись SUMO: <a href="../artifacts/meeting-ready/replay.html">Открыть работающую демонстрацию →</a><br>Также можно запустить SHOW_TODAY.command в папке проекта.';
+ document.querySelector('.grid').style.display='none';
+ document.querySelector('main > section').style.display='none';
+ return;
+}
+const data=JSON.parse(raw),$=id=>document.getElementById(id);
 const labels={webster:'Webster',actuated:'SUMO actuated',longest_queue:'Longest queue',smoothed_hysteresis:'H2 · EWMA + hysteresis'};
 const reasons={minimum_green:'Удерживаем минимальный зелёный.',higher_opposing_queue:'Очередь противоположного направления больше порога — начинаем переход.',maximum_green:'Достигнут максимум зелёного — обслуживаем другое направление.',yellow_clearance:'Выдерживаем жёлтый.',yellow_complete:'Жёлтый закончился — включаем все красные.',all_red_clearance:'Выдерживаем интервал всех красных.',all_red_complete:'Переход окончен — противоположной группе дан зелёный.',hold:'Продолжаем зелёный: оснований для переключения нет.',native_webster:'Фиксированный цикл Уэбстера; очередь не меняет решение.',native_actuated:'Штатное actuated-управление SUMO по разрывам потока.'};
 let index=0,playing=false,last=0,carry=0;
@@ -45,4 +54,5 @@ $('step').onclick=()=>{pause();index=Math.min(index+1,data.runs[$('policy').valu
 $('seek').oninput=()=>{pause();index=Number($('seek').value);draw();};$('policy').onchange=()=>{pause();draw();};
 function animate(now){if(playing){carry+=(now-last)/1000*Number($('speed').value);if(carry>=1){const steps=Math.floor(carry);carry-=steps;index+=steps;if(index>=data.runs[$('policy').value].frames.length-1)pause();draw();}}last=now;requestAnimationFrame(animate);}
 draw();requestAnimationFrame(animate);
+})();
 </script></html>
