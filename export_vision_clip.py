@@ -37,7 +37,7 @@ def main():
                 x,y,r,b=[int(n*(960 if i%2==0 else 540)) for i,n in enumerate(d['box'])]
                 colour=(110,180,240) if d['stopped'] else (235,170,195)
                 cv2.rectangle(image,(x,y),(r,b),colour,2)
-                label=f"{d['class']} #{d['id']} {d['confidence']:.0%}"
+                label=f"#{d['id']}" if r-x<45 else f"{d['class']} #{d['id']} {d['confidence']:.0%}"
                 cv2.putText(image,label,(x,max(16,y-6)),cv2.FONT_HERSHEY_SIMPLEX,.4,colour,1,cv2.LINE_AA)
             layer=image.copy();cv2.rectangle(layer,(0,0),(960,52),(40,30,48),-1)
             cv2.rectangle(layer,(0,497),(960,540),(40,30,48),-1)

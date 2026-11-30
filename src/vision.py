@@ -401,7 +401,7 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source', default='montreal', choices=['montreal', 'san-francisco', 'aerial'])
-    p.add_argument('--profile', type=Path, default=ROOT / 'vision/montreal.json')
+    p.add_argument('--profile', type=Path, help='Defaults to the selected source profile')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--device', default='cpu')
     p.add_argument('--sample-fps', type=float, default=10)
@@ -410,15 +410,16 @@ def main():
     p.add_argument('--source-info', type=Path, help='JSON with title, author, page, license and license_url for local video')
     a = p.parse_args()
     if a.video:
-        if not a.source_info:
-            p.error('--video requires --source-info; never infer ownership or license')
+        if not a.source_info or not a.profile:
+            p.error('--video requires --source-info and a calibrated --profile')
         video, source = a.video, json.loads(a.source_info.read_text())
         if any(not isinstance(source.get(k), str) or not source[k].strip()
                for k in ('title', 'author', 'page', 'license', 'license_url')):
             p.error('Source metadata needs title, author, page, license and license_url')
     else:
         video, source = fetch_source(a.source)
-    result = process(video, a.profile, a.out, source, device=a.device,
+    profile_path=a.profile or ROOT/'vision'/(a.source+'.json')
+    result = process(video, profile_path, a.out, source, device=a.device,
                      sample_fps=a.sample_fps, max_seconds=a.max_seconds or source.get('default_max_seconds'))
     print(json.dumps(result['summary'], indent=2))
 

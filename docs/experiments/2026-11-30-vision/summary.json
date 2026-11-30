@@ -1,0 +1,700 @@
+{
+  "aerial-yolo11": {
+    "source": {
+      "title": "Aerial four-way intersection · Taryn Elliott",
+      "author": "Taryn Elliott / Pexels",
+      "page": "https://www.pexels.com/video/traffic-on-an-intersection-road-in-a-city-3121459/",
+      "url": "https://videos.pexels.com/video-files/3121459/3121459-uhd_3840_2160_24fps.mp4",
+      "filename": "aerial.mp4",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "default_max_seconds": 18,
+      "note": "First 18 seconds used for a four-approach arrival-boundary demonstration. Short, moving-camera footage; scene registration enabled."
+    },
+    "profile": {
+      "name": "Aerial four-approach arrival study · 18 second excerpt",
+      "source_id": "aerial",
+      "orientation_note": "N/S/E/W are image-up/down/right/left approach labels, not verified geographic compass directions. Four approaches are visible in this short excerpt.",
+      "observed_arms": [
+        "N",
+        "S",
+        "E",
+        "W"
+      ],
+      "zones": [
+        {
+          "arm": "N",
+          "polygon": [
+            [
+              0.4,
+              0.18
+            ],
+            [
+              0.5,
+              0.18
+            ],
+            [
+              0.5,
+              0.26
+            ],
+            [
+              0.4,
+              0.26
+            ]
+          ]
+        },
+        {
+          "arm": "S",
+          "polygon": [
+            [
+              0.5,
+              0.74
+            ],
+            [
+              0.59,
+              0.74
+            ],
+            [
+              0.59,
+              0.81
+            ],
+            [
+              0.5,
+              0.81
+            ]
+          ]
+        },
+        {
+          "arm": "E",
+          "polygon": [
+            [
+              0.73,
+              0.38
+            ],
+            [
+              0.83,
+              0.38
+            ],
+            [
+              0.83,
+              0.5
+            ],
+            [
+              0.73,
+              0.5
+            ]
+          ]
+        },
+        {
+          "arm": "W",
+          "polygon": [
+            [
+              0.22,
+              0.49
+            ],
+            [
+              0.34,
+              0.49
+            ],
+            [
+              0.34,
+              0.62
+            ],
+            [
+              0.22,
+              0.62
+            ]
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "name": "N arrival boundary",
+          "a": [
+            0.4,
+            0.2
+          ],
+          "b": [
+            0.5,
+            0.2
+          ],
+          "positive_arm": "N",
+          "negative_arm": null
+        },
+        {
+          "name": "S arrival boundary",
+          "a": [
+            0.5,
+            0.79
+          ],
+          "b": [
+            0.59,
+            0.79
+          ],
+          "positive_arm": null,
+          "negative_arm": "S"
+        },
+        {
+          "name": "E arrival boundary",
+          "a": [
+            0.8,
+            0.38
+          ],
+          "b": [
+            0.8,
+            0.5
+          ],
+          "positive_arm": "E",
+          "negative_arm": null
+        },
+        {
+          "name": "W arrival boundary",
+          "a": [
+            0.25,
+            0.49
+          ],
+          "b": [
+            0.25,
+            0.62
+          ],
+          "positive_arm": null,
+          "negative_arm": "W"
+        }
+      ],
+      "stationary_norm_s": 0.012,
+      "stationary_dwell_s": 1.5,
+      "line_deadband": 0.003,
+      "bin_s": 5,
+      "inference_imgsz": 1280,
+      "register_camera": true,
+      "anchor": "centre",
+      "count_semantics": "Estimated inbound crossings at four image-calibrated upstream boundaries; short excerpt, no manual count validation",
+      "camera_warning": "Drone footage zooms. SIFT/RANSAC compensates image motion against the first frame; this is not metric road calibration. Use only the first 18 seconds of this profile. Initial queued vehicles are not new arrivals.",
+      "processing_width": 1920,
+      "model": "yolo11n-obb.pt"
+    },
+    "summary": {
+      "unique_tracks": 102,
+      "crossings": 20,
+      "by_class": {
+        "small vehicle": 99,
+        "large vehicle": 3
+      },
+      "by_arm": {
+        "S": 8,
+        "N": 10,
+        "W": 1,
+        "E": 1
+      },
+      "mean_inference_ms": 126.9,
+      "elapsed_s": 57.36
+    },
+    "manifest": {
+      "model": "YOLO11n-OBB DOTAv1-pretrained",
+      "tracker": "ByteTrack",
+      "device": "cpu",
+      "torch_version": "2.15.0",
+      "video_sha256": "7762caf947d49377f3ac7dd04ed9baaafe7fd4b4160897ba95da940c6f5d910a",
+      "model_sha256": "b62898ebf38940ca4df323863e45ee9d84a1a46d5d11ebdde529fb33aa9f3a32",
+      "profile_sha256": "7f310f7f6137cb836ac3a7d741636d19fa8bc5762a986108fc6bf0560dbd9b3d",
+      "pipeline_sha256": "1aeb65501d118292178c29119543193fd47a25594c26f77dbc9f011d2c116485",
+      "source_commit": "85f70300becccc318bf97d31c95664c3431533fa",
+      "model_license": "Ultralytics AGPL-3.0 / Enterprise",
+      "working_tree_dirty": false,
+      "video_changes": "Resized to 1920px, normalized to 30 fps; audio removed; detections displayed as separate overlay",
+      "accuracy_validated": false,
+      "geometry_validated": false,
+      "count_semantics": "Estimated inbound crossings at four image-calibrated upstream boundaries; short excerpt, no manual count validation",
+      "camera_registration": "SIFT/RANSAC reference image, no metric calibration",
+      "track_scope": "Full-frame tracker",
+      "registration_failures": 0,
+      "incomplete_coverage_arms": [],
+      "queue_semantics": "Stopped tracks in polygons using normalized pixel motion, no metric calibration",
+      "unknown_arms": []
+    },
+    "duration_s": 18.0,
+    "processed_fps": 5.0,
+    "processed_frames": 90,
+    "sumo_comparison": {
+      "webster": {
+        "mean_wait_s": 3.081,
+        "waiting_reduction_pct_vs_webster": 0.0,
+        "paired_wait_s_difference_ci95": [
+          0.0,
+          0.0
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "actuated": {
+        "mean_wait_s": 2.8810000000000002,
+        "waiting_reduction_pct_vs_webster": 6.491398896462191,
+        "paired_wait_s_difference_ci95": [
+          -0.6499999999999999,
+          0.6500000000000001
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "longest_queue": {
+        "mean_wait_s": 10.297666666666666,
+        "waiting_reduction_pct_vs_webster": -234.23131018067727,
+        "paired_wait_s_difference_ci95": [
+          -8.35,
+          -6.550000000000001
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "smoothed_hysteresis": {
+        "mean_wait_s": 4.831,
+        "waiting_reduction_pct_vs_webster": -56.79974034404414,
+        "paired_wait_s_difference_ci95": [
+          -3.5000000000000004,
+          0.0
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      }
+    },
+    "sumo_manifest": {
+      "config_sha256": "348c8a5f42947b921469d8aa3551efde0ed3f2ad7621f4a720bc21e940a855f4",
+      "counts_sha256": "288098933159c5076d37216edcf71e66f8935534aa8a550c9380661777d922a9",
+      "network_sha256": "d8da5167eaf298f3f5f822e4fcfb598e57b5b65e0a25e4484b18a56d11768c2f",
+      "source_commit": "44993f3aef01843ee8aeb3e9cba252a3c03162f6",
+      "working_tree_dirty": false,
+      "source_hashes": {
+        "controller.py": "22acf55c4f75bcaa630616e995bba20438fe990d668398f4a9a02408b3d0f644",
+        "sumo_experiment.py": "a0b35589cc29f53e0de1344a1bc0f7e8cb510748c8bd9221a0656a9bfef2867d"
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "queue_noise": 0,
+      "config": {
+        "name": "video-count-replay-synthetic-geometry",
+        "geometry_evidence": "synthetic",
+        "geometry_source": "Explicit test fixture, not surveyed or map-derived geometry",
+        "demand_evidence": "field",
+        "demand_source": "https://www.pexels.com/video/traffic-on-an-intersection-road-in-a-city-3121459/; YOLO11 estimates: Estimated inbound crossings at four image-calibrated upstream boundaries; short excerpt, no manual count validation. Not manual truth. All configured approaches observed.",
+        "approaches": {
+          "N": [
+            0,
+            300
+          ],
+          "S": [
+            0,
+            -300
+          ],
+          "E": [
+            300,
+            0
+          ],
+          "W": [
+            -300,
+            0
+          ]
+        },
+        "speed_m_s": 13.89,
+        "saturation_veh_h_lane": 1800,
+        "warmup_s": 0,
+        "drain_s": 900,
+        "min_green_s": 10,
+        "max_green_s": 45,
+        "yellow_s": 3,
+        "all_red_s": 2,
+        "hysteresis_vehicles": 2,
+        "smoothing_tau_s": 5
+      },
+      "webster": {
+        "greens_s": [
+          45,
+          10
+        ],
+        "cycle_s": 65,
+        "raw_cycle_s": null,
+        "critical_ratios": [
+          1.1111111111111112,
+          0.1111111111111111
+        ],
+        "saturation_ratio": 1.2222222222222223,
+        "oversaturated": true,
+        "lost_time_assumption_s": 10,
+        "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+      },
+      "movement_scope": "one lane per arm, through only; no turns or pedestrians"
+    }
+  },
+  "montreal-yolo11": {
+    "source": {
+      "title": "Sherbrooke × Pie-IX, Montréal",
+      "author": "Thomas1313",
+      "page": "https://commons.wikimedia.org/wiki/File:Intersection_Pie-IX-Sherbrooke.webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Intersection_Pie-IX-Sherbrooke.webm",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "montreal.webm",
+      "note": "Public street footage, 9 July 2017. A single camera does not necessarily observe every approach."
+    },
+    "profile": {
+      "name": "Montréal · camera-relative E/W study",
+      "source_id": "montreal",
+      "orientation_note": "E and W are logical movement labels for this camera. Geographic orientation and inbound arrival boundaries have not been surveyed.",
+      "observed_arms": [
+        "E",
+        "W"
+      ],
+      "zones": [
+        {
+          "arm": "E",
+          "polygon": [
+            [
+              0.77,
+              0.43
+            ],
+            [
+              1,
+              0.43
+            ],
+            [
+              1,
+              0.71
+            ],
+            [
+              0.77,
+              0.65
+            ]
+          ]
+        },
+        {
+          "arm": "W",
+          "polygon": [
+            [
+              0,
+              0.48
+            ],
+            [
+              0.22,
+              0.48
+            ],
+            [
+              0.24,
+              0.64
+            ],
+            [
+              0,
+              0.66
+            ]
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "name": "Cross-section A",
+          "a": [
+            0.55,
+            0.47
+          ],
+          "b": [
+            0.55,
+            0.96
+          ],
+          "positive_arm": "E",
+          "negative_arm": "W"
+        }
+      ],
+      "stationary_norm_s": 0.015,
+      "stationary_dwell_s": 1.5,
+      "line_deadband": 0.008,
+      "bin_s": 10,
+      "camera_warning": "Street-level camera: occlusion, perspective and possible camera motion affect counts. Stopped vehicles in polygons are a pixel-motion proxy, not a validated physical queue."
+    },
+    "summary": {
+      "unique_tracks": 91,
+      "crossings": 22,
+      "by_class": {
+        "car": 74,
+        "truck": 9,
+        "motorcycle": 1,
+        "bus": 7
+      },
+      "by_arm": {
+        "E": 14,
+        "W": 8
+      },
+      "mean_inference_ms": 54.09,
+      "elapsed_s": 51.69
+    },
+    "manifest": {
+      "model": "YOLO11n COCO-pretrained",
+      "tracker": "ByteTrack",
+      "device": "cpu",
+      "torch_version": "2.15.0",
+      "video_sha256": "4ec454ba1199fe6b70f17dd5296cf5d57988053c398030fc813d3a956cec0a89",
+      "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "profile_sha256": "c81d614df14611198bde12f514319b41b82563bc3347713f46270bf3e0a3d615",
+      "pipeline_sha256": "5db49370239ae71ac59d1517cd0a4f599c5605198ee6249e1403f71ac6899a3b",
+      "source_commit": "6961bcb4ae99c74f99053588279bfab644c7ab61",
+      "model_license": "Ultralytics AGPL-3.0 / Enterprise",
+      "working_tree_dirty": false,
+      "video_changes": "Resized to 960px, normalized to 30 fps; audio removed; detections displayed as separate overlay",
+      "accuracy_validated": false,
+      "geometry_validated": false,
+      "count_semantics": "Cross-section passages; not calibrated upstream arrival demand",
+      "queue_semantics": "Stopped tracks in polygons using normalized pixel motion, no metric calibration",
+      "unknown_arms": [
+        "N",
+        "S"
+      ]
+    },
+    "duration_s": 60.6,
+    "processed_fps": 10.0,
+    "processed_frames": 606,
+    "sumo_comparison": {
+      "webster": {
+        "mean_wait_s": 1.0598030303030304,
+        "waiting_reduction_pct_vs_webster": 0.0,
+        "paired_wait_s_difference_ci95": [
+          0.0,
+          0.0
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "actuated": {
+        "mean_wait_s": 7.256772727272727,
+        "waiting_reduction_pct_vs_webster": -584.7284372453429,
+        "paired_wait_s_difference_ci95": [
+          -9.318181818181818,
+          -2.1818181818181817
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "longest_queue": {
+        "mean_wait_s": 4.0295000000000005,
+        "waiting_reduction_pct_vs_webster": -280.21216063591004,
+        "paired_wait_s_difference_ci95": [
+          -4.545454545454545,
+          -0.9545454545454546
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      },
+      "smoothed_hysteresis": {
+        "mean_wait_s": 1.3931363636363638,
+        "waiting_reduction_pct_vs_webster": -31.452385377500107,
+        "paired_wait_s_difference_ci95": [
+          -0.8636363636363636,
+          0.40909090909090917
+        ],
+        "target_observed": false,
+        "target_established": false,
+        "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+      }
+    },
+    "sumo_manifest": {
+      "config_sha256": "9f84214ae420c401b8011017bb8996ef72e709d78bf942012ae4ddb02b16bc3c",
+      "counts_sha256": "631df1492b5a7d260b48add5cec1ae7b05ba232f379aaef261babfbe05874b77",
+      "network_sha256": "7f0c085e7e4a30f9cd3d9cc1559c2622ca5cc733a70f4213c66c869f00876845",
+      "source_commit": "44993f3aef01843ee8aeb3e9cba252a3c03162f6",
+      "working_tree_dirty": false,
+      "source_hashes": {
+        "controller.py": "22acf55c4f75bcaa630616e995bba20438fe990d668398f4a9a02408b3d0f644",
+        "sumo_experiment.py": "a0b35589cc29f53e0de1344a1bc0f7e8cb510748c8bd9221a0656a9bfef2867d"
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "queue_noise": 0,
+      "config": {
+        "name": "video-count-replay-synthetic-geometry",
+        "geometry_evidence": "synthetic",
+        "geometry_source": "Explicit test fixture, not surveyed or map-derived geometry",
+        "demand_evidence": "field",
+        "demand_source": "https://commons.wikimedia.org/wiki/File:Intersection_Pie-IX-Sherbrooke.webm; YOLO11 estimates: Cross-section passages; not calibrated upstream arrival demand. Not manual truth. UNOBSERVED APPROACHES ASSUMED EMPTY: N, S",
+        "approaches": {
+          "N": [
+            0,
+            300
+          ],
+          "S": [
+            0,
+            -300
+          ],
+          "E": [
+            300,
+            0
+          ],
+          "W": [
+            -300,
+            0
+          ]
+        },
+        "speed_m_s": 13.89,
+        "saturation_veh_h_lane": 1800,
+        "warmup_s": 0,
+        "drain_s": 900,
+        "min_green_s": 10,
+        "max_green_s": 45,
+        "yellow_s": 3,
+        "all_red_s": 2,
+        "hysteresis_vehicles": 2,
+        "smoothing_tau_s": 5
+      },
+      "webster": {
+        "greens_s": [
+          10,
+          27
+        ],
+        "cycle_s": 47,
+        "raw_cycle_s": 36.969696969696976,
+        "critical_ratios": [
+          0.0,
+          0.45901639344262296
+        ],
+        "saturation_ratio": 0.45901639344262296,
+        "oversaturated": false,
+        "lost_time_assumption_s": 10,
+        "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+      },
+      "movement_scope": "one lane per arm, through only; no turns or pedestrians"
+    }
+  },
+  "san-francisco-yolo11": {
+    "source": {
+      "title": "Market Street, San Francisco",
+      "author": "Editor (YouTube), via Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Street_traffic.webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Street_traffic.webm",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "filename": "san-francisco.webm",
+      "note": "Public street footage, 28 May 2011. Camera coverage must be calibrated separately."
+    },
+    "profile": {
+      "name": "San Francisco · camera-relative E/W study",
+      "source_id": "san-francisco",
+      "orientation_note": "E/W are logical signed crossing labels, not surveyed compass directions. This street-level bus clip is an additional detector stress test with strong occlusion, not complete intersection demand.",
+      "observed_arms": [
+        "E",
+        "W"
+      ],
+      "zones": [
+        {
+          "arm": "E",
+          "polygon": [
+            [
+              0.65,
+              0.35
+            ],
+            [
+              1,
+              0.35
+            ],
+            [
+              1,
+              0.9
+            ],
+            [
+              0.65,
+              0.7
+            ]
+          ]
+        },
+        {
+          "arm": "W",
+          "polygon": [
+            [
+              0,
+              0.35
+            ],
+            [
+              0.3,
+              0.35
+            ],
+            [
+              0.4,
+              0.7
+            ],
+            [
+              0,
+              0.9
+            ]
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "name": "Near-camera cross-section",
+          "a": [
+            0.02,
+            0.72
+          ],
+          "b": [
+            0.98,
+            0.72
+          ],
+          "positive_arm": "E",
+          "negative_arm": "W"
+        }
+      ],
+      "stationary_norm_s": 0.015,
+      "stationary_dwell_s": 1.5,
+      "line_deadband": 0.008,
+      "bin_s": 10,
+      "camera_warning": "Street-level camera: occlusion, perspective and possible camera motion affect counts. Stopped vehicles in polygons are a pixel-motion proxy, not a validated physical queue."
+    },
+    "summary": {
+      "unique_tracks": 103,
+      "crossings": 3,
+      "by_class": {
+        "bus": 31,
+        "car": 44,
+        "truck": 28
+      },
+      "by_arm": {
+        "W": 1,
+        "E": 2
+      },
+      "mean_inference_ms": 74.44,
+      "elapsed_s": 41.77
+    },
+    "manifest": {
+      "model": "YOLO11n COCO-pretrained",
+      "tracker": "ByteTrack",
+      "device": "cpu",
+      "torch_version": "2.15.0",
+      "video_sha256": "e5facb24baf755f0c1193999d823e99f6032661ad2bdef5cc28cc1cbbfde03e2",
+      "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "profile_sha256": "a5cd928256a4ba9d158d41ac5831526c578960d451e84f03cb7c393577e99b86",
+      "pipeline_sha256": "5db49370239ae71ac59d1517cd0a4f599c5605198ee6249e1403f71ac6899a3b",
+      "source_commit": "6961bcb4ae99c74f99053588279bfab644c7ab61",
+      "model_license": "Ultralytics AGPL-3.0 / Enterprise",
+      "working_tree_dirty": false,
+      "video_changes": "Resized to 960px, normalized to 30 fps; audio removed; detections displayed as separate overlay",
+      "accuracy_validated": false,
+      "geometry_validated": false,
+      "count_semantics": "Cross-section passages; not calibrated upstream arrival demand",
+      "queue_semantics": "Stopped tracks in polygons using normalized pixel motion, no metric calibration",
+      "unknown_arms": [
+        "N",
+        "S"
+      ]
+    },
+    "duration_s": 35.0,
+    "processed_fps": 10.0,
+    "processed_frames": 350
+  }
+}
