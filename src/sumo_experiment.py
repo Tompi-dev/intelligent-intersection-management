@@ -183,7 +183,7 @@ class SignalAudit:
             raise RuntimeError('maximum green exceeded')
         self.last=state
 
-def run(c,rows,t,plan,mapping,out,seed,policy,noise):
+def run(c,rows,t,plan,mapping,out,seed,policy,noise,trajectories=False):
     import traci
     folder=out/f'seed-{seed}'/policy;folder.mkdir(parents=True,exist_ok=True)
     demand=routes(rows,seed,folder/'routes.rou.xml')
@@ -199,6 +199,8 @@ def run(c,rows,t,plan,mapping,out,seed,policy,noise):
          '--time-to-teleport','-1','--no-step-log','true','--duration-log.disable','true',
          '--tripinfo-output',str(folder/'tripinfo.xml'),'--tripinfo-output.write-unfinished','true',
          '--error-log',str(folder/'sumo.log')]
+    if trajectories:
+        cmd += ['--fcd-output',str(folder/'trajectories.xml')]
     traci.start(cmd,label='experiment',stdout=subprocess.DEVNULL,numRetries=10)
     conn=traci.getConnection('experiment');version=conn.getVersion();log=[]
     try:

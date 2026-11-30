@@ -45,6 +45,8 @@ No third-party package, model download or credentials are needed for the CLI. Th
 
 ## SUMO experiments (IIM-18 / IIM-19 + H2)
 
+For the supervisor meeting: [Tomiris's 5–7 minute Russian demonstration guide](docs/MEETING_TODAY_RU.md). On this Mac double-click `SHOW_TODAY.command` to open the prepared animation. On a fresh setup it first runs four seed-1 experiments and records actual SUMO FCD positions and applied TraCI signals. The animation is an offline replay, not a live camera feed or a live browser controller.
+
 See [Russian step-by-step instructions](docs/SUMO_RUN_RU.md). Python 3.10+:
 
 ```sh
