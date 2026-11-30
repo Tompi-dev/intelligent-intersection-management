@@ -75,6 +75,18 @@ class Handler(SimpleHTTPRequestHandler):
             self.json(200, dict(runs=runs, sources=json.loads((ROOT / 'vision/sources.json').read_text()),
                 profiles={p.stem: json.loads(p.read_text()) for p in (ROOT / 'vision').glob('*.json')
                           if p.name != 'sources.json'}, busy=LOCK.locked()))
+        elif url.path == '/api/traffic-analysis':
+            name=parse_qs(url.query).get('run',[''])[0]
+            if not NAME.fullmatch(name):
+                self.json(400, {'error':'Invalid run'}); return
+            path=RUNS/name/'result.json'
+            if not path.is_file():
+                self.json(404, {'error':'Analysis not found'}); return
+            try:
+                from src.traffic_analysis import build_traffic_analysis
+                self.json(200,build_traffic_analysis(json.loads(path.read_text())))
+            except ValueError as exc:
+                self.json(409,{'error':str(exc)})
         elif url.path == '/api/status':
             name = parse_qs(url.query).get('run', [''])[0]
             if not NAME.fullmatch(name):
