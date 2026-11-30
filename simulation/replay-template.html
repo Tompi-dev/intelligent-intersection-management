@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intersection Lab · SUMO replay</title>
+<style>
+:root{--purple:#7954a6;--ink:#302b3d;--muted:#81758f;--line:#e3dbea}*{box-sizing:border-box}body{margin:0;background:#f7f4fb;color:var(--ink);font:15px system-ui}main{max-width:1420px;margin:auto;padding:30px}header{display:flex;justify-content:space-between;align-items:center;gap:24px}h1{font:38px Georgia;margin:14px 0}p{line-height:1.7;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--purple)}.tag{background:#ece3f5;border-radius:30px;padding:10px 17px;color:#6d4998;font-size:12px}.notice{background:#eee7f5;border-radius:12px;padding:14px 20px;margin:20px 0;line-height:1.6;font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:22px}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:24px}h2{font-size:18px;margin:0 0 16px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}button,select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:white;color:var(--ink);cursor:pointer}button.primary{background:var(--purple);color:white;border:0}canvas{display:block;background:#f0eee6;width:100%;height:auto;border-radius:13px}input[type=range]{accent-color:var(--purple);width:100%;margin:18px 0}.time{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}.reason{background:#f2ecf9;border-radius:10px;padding:15px;line-height:1.6;margin:20px 0;color:#6d4998}.small{font-size:12px;line-height:1.7;color:var(--muted)}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}tr.active{background:#f1eaf8}footer{padding-top:22px;font-size:12px;color:var(--muted)}@media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:18px}h1{font-size:30px}header{align-items:flex-start;flex-direction:column}.card{padding:16px}}
+</style>
+<main><header><div><div class="eyebrow">INTERSECTION LAB / TOMIRIS / IIM-18 + IIM-19</div><h1>Как очередь меняет сигнал.</h1><p>Четыре алгоритма. Один перекрёсток. Одинаковый спрос.</p></div><span class="tag">SUMO / TraCI · seed 1</span></header>
+<div class="notice"><b>Запись выполненного запуска SUMO.</b> Положения машин взяты из FCD, цвета сигналов — из журнала TraCI. Геометрия и спрос синтетические; это не видео с камеры и не управление дорожным светофором.</div>
+<div class="grid"><section class="card"><div class="controls"><select id="policy" aria-label="Алгоритм"><option value="smoothed_hysteresis">H2 · сглаживание + гистерезис</option><option value="longest_queue">Longest queue · без сглаживания</option><option value="webster">Webster · фиксированный цикл</option><option value="actuated">Actuated · детекторы SUMO</option></select><button class="primary" id="play">▶ Пуск</button><button id="step">+1 с</button><select id="speed" aria-label="Скорость воспроизведения"><option value="1">1×</option><option value="4" selected>4×</option><option value="10">10×</option></select></div><canvas id="road" width="860" height="680" aria-label="Записанные траектории машин и сигналы SUMO"></canvas><input id="seek" type="range" min="0" value="0" aria-label="Время записи"><div class="time"><span id="clock"></span><span id="end"></span></div></section>
+<aside class="card"><h2>Что решает контроллер</h2><dl><div><dt>Сигналы NS / EW</dt><dd id="signal"></dd></div><div><dt>Очередь N / S</dt><dd id="ns"></dd></div><div><dt>Очередь E / W</dt><dd id="ew"></dd></div><div><dt>Машин в кадре SUMO</dt><dd id="cars"></dd></div></dl><div id="reason" class="reason"></div><h2>Итог выбранного запуска</h2><dl><div><dt>Среднее ожидание</dt><dd id="wait"></dd></div><div><dt>Завершили / в группе</dt><dd id="arrived"></dd></div><div><dt>Нарушения переходов</dt><dd id="violations"></dd></div></dl><p class="small">Итоговые метрики относятся ко всему запуску, а не к текущему кадру. Warm-up — 60 с. Очередь измерена SUMO; фронтенд не выбирает зелёный.</p><p class="small">H2: плавная оценка очередей + порог 2 машины. Минимальный зелёный 10 с, максимальный 45 с, жёлтый 3 с, все красные 2 с. Actuated может показать лучший результат — это полноценный baseline.</p></aside></div>
+<section class="card" style="margin-top:22px"><h2>Сравнение · один и тот же seed 1</h2><table><thead><tr><th>Алгоритм</th><th>Среднее ожидание</th><th>Незавершённые</th><th>Смены зелёного</th></tr></thead><tbody id="summary"></tbody></table><p class="small">Для вывода используются отдельные парные эксперименты на нескольких seed. Этот экран — наглядный показ одного запуска, а не доказательство гипотезы «−10%» для реального перекрёстка.</p></section>
+<footer>Позиции: SUMO trajectories.xml · Сигналы: decisions.csv · Нажми паузу или перемести ползунок для объяснения переходов.</footer></main>
+<script id="data" type="application/json">__SUMO_DATA__</script>
+<script>
+'use strict';
+(function(){
+const raw=document.getElementById('data').textContent;
+if(raw.trim().startsWith('__')){
+ const notice=document.querySelector('.notice');
+ notice.innerHTML='<b>Открыт шаблон без данных.</b><br>Для показа открой готовую запись SUMO: <a href="../artifacts/meeting-ready/replay.html">Открыть работающую демонстрацию →</a><br>Также можно запустить SHOW_TODAY.command в папке проекта.';
+ document.querySelector('.grid').style.display='none';
+ document.querySelector('main > section').style.display='none';
+ return;
+}
+const data=JSON.parse(raw),$=id=>document.getElementById(id);
+if(data.provenance)document.querySelector('.notice').textContent='Запись выполненного запуска SUMO. Геометрия: '+data.provenance.geometry+'. Спрос: '+data.provenance.demand+'. Это воспроизведение симуляции, не управление светофором в исходном видео.';
+const labels={webster:'Webster',actuated:'SUMO actuated',longest_queue:'Longest queue',smoothed_hysteresis:'H2 · EWMA + hysteresis'};
+const reasons={minimum_green:'Удерживаем минимальный зелёный.',higher_opposing_queue:'Очередь противоположного направления больше порога — начинаем переход.',maximum_green:'Достигнут максимум зелёного — обслуживаем другое направление.',yellow_clearance:'Выдерживаем жёлтый.',yellow_complete:'Жёлтый закончился — включаем все красные.',all_red_clearance:'Выдерживаем интервал всех красных.',all_red_complete:'Переход окончен — противоположной группе дан зелёный.',hold:'Продолжаем зелёный: оснований для переключения нет.',native_webster:'Фиксированный цикл Уэбстера; очередь не меняет решение.',native_actuated:'Штатное actuated-управление SUMO по разрывам потока.'};
+let index=0,playing=false,last=0,carry=0;
+const ctx=$('road').getContext('2d'),centre=data.centre;
+const points=data.roads.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+const span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),scale=590/span;
+const xy=(x,y)=>[430+(x-centre[0])*scale,340-(y-centre[1])*scale];
+function draw(){
+ const key=$('policy').value,run=data.runs[key];index=Math.min(index,run.frames.length-1);
+ const f=run.frames[index],m=run.metrics;
+ ctx.clearRect(0,0,860,680);ctx.fillStyle='#efeee5';ctx.fillRect(0,0,860,680);
+ ctx.lineCap='butt';
+ for(const road of data.roads){ctx.beginPath();road.forEach((p,i)=>{const q=xy(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.strokeStyle='#64656a';ctx.lineWidth=3.8*scale;ctx.stroke();}
+ ctx.fillStyle='#64656a';ctx.fillRect(430-9*scale,340-9*scale,18*scale,18*scale);
+ for(const [x,y,angle,speed] of f[4]){const [px,py]=xy(x,y);ctx.save();ctx.translate(px,py);ctx.rotate(angle*Math.PI/180);ctx.fillStyle=speed<.1?'#dba966':'#9c7bc3';ctx.fillRect(-.85*scale,0,1.7*scale,5*scale);ctx.restore();}
+ const anchors={N:[450,300],S:[410,380],E:[470,360],W:[390,320]};
+ for(const arm of 'NSEW'){const signal=f[1][data.mapping[arm]],a=anchors[arm];ctx.fillStyle='#fff';ctx.fillRect(a[0]-12,a[1]-24,24,45);ctx.fillStyle=signal.toLowerCase()==='g'?'#3f9a6f':signal.toLowerCase()==='y'?'#e4b04b':'#c66c69';ctx.beginPath();ctx.arc(a[0],a[1],7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#463c51';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(arm,a[0],a[1]-12);}
+ ctx.fillStyle='#81758f';ctx.font='16px system-ui';for(const [name,x,y] of [['NORTH',430,22],['SOUTH',430,665],['WEST',52,340],['EAST',810,340]])ctx.fillText(name,x,y);
+ ctx.textAlign='left';ctx.font='13px system-ui';ctx.fillText('Фактические траектории SUMO · кадр '+f[0]+' с',20,30);
+ $('seek').max=run.frames.length-1;$('seek').value=index;$('clock').textContent='t = '+f[0]+' с';$('end').textContent='до '+run.frames.at(-1)[0]+' с';
+ const colour=a=>({g:'зелёный',y:'жёлтый',r:'красный'}[f[1][data.mapping[a]].toLowerCase()]||'?');
+ $('signal').textContent=colour('N')+' / '+colour('E');$('ns').textContent=f[3][0]+' / '+f[3][1];$('ew').textContent=f[3][2]+' / '+f[3][3];$('cars').textContent=f[4].length;
+ $('reason').textContent=reasons[f[2]]||f[2];$('wait').textContent=m.mean_cohort_wait_s.toFixed(2)+' с';$('arrived').textContent=m.arrived+' / '+m.cohort_vehicles;$('violations').textContent=m.transition_violations;
+ $('summary').innerHTML=Object.entries(data.runs).map(([p,r])=>'<tr class="'+(p===key?'active':'')+'"><td>'+labels[p]+'</td><td>'+r.metrics.mean_cohort_wait_s.toFixed(2)+' с</td><td>'+r.metrics.unfinished+'</td><td>'+r.metrics.phase_changes+'</td></tr>').join('');
+}
+function pause(){playing=false;$('play').textContent='▶ Пуск';carry=0;}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ Пауза':'▶ Пуск';if(index>=data.runs[$('policy').value].frames.length-1)index=0;};
+$('step').onclick=()=>{pause();index=Math.min(index+1,data.runs[$('policy').value].frames.length-1);draw();};
+$('seek').oninput=()=>{pause();index=Number($('seek').value);draw();};$('policy').onchange=()=>{pause();draw();};
+function animate(now){if(playing){carry+=(now-last)/1000*Number($('speed').value);if(carry>=1){const steps=Math.floor(carry);carry-=steps;index+=steps;if(index>=data.runs[$('policy').value].frames.length-1)pause();draw();}}last=now;requestAnimationFrame(animate);}
+draw();requestAnimationFrame(animate);
+})();
+</script></html>

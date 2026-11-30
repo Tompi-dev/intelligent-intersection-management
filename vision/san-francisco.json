@@ -1,0 +1,73 @@
+{
+  "name": "San Francisco \u00b7 camera-relative E/W study",
+  "source_id": "san-francisco",
+  "orientation_note": "E/W are logical signed crossing labels, not surveyed compass directions. This street-level bus clip is an additional detector stress test with strong occlusion, not complete intersection demand.",
+  "observed_arms": [
+    "E",
+    "W"
+  ],
+  "zones": [
+    {
+      "arm": "E",
+      "polygon": [
+        [
+          0.65,
+          0.35
+        ],
+        [
+          1,
+          0.35
+        ],
+        [
+          1,
+          0.9
+        ],
+        [
+          0.65,
+          0.7
+        ]
+      ]
+    },
+    {
+      "arm": "W",
+      "polygon": [
+        [
+          0,
+          0.35
+        ],
+        [
+          0.3,
+          0.35
+        ],
+        [
+          0.4,
+          0.7
+        ],
+        [
+          0,
+          0.9
+        ]
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "name": "Near-camera cross-section",
+      "a": [
+        0.02,
+        0.72
+      ],
+      "b": [
+        0.98,
+        0.72
+      ],
+      "positive_arm": "E",
+      "negative_arm": "W"
+    }
+  ],
+  "stationary_norm_s": 0.015,
+  "stationary_dwell_s": 1.5,
+  "line_deadband": 0.008,
+  "bin_s": 10,
+  "camera_warning": "Street-level camera: occlusion, perspective and possible camera motion affect counts. Stopped vehicles in polygons are a pixel-motion proxy, not a validated physical queue."
+}

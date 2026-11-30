@@ -1,0 +1,46 @@
+{
+  "webster": {
+    "mean_wait_s": 26.765193027907486,
+    "waiting_reduction_pct_vs_webster": 0.0,
+    "paired_wait_s_difference_ci95": [
+      0.0,
+      0.0
+    ],
+    "target_observed": false,
+    "target_established": false,
+    "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+  },
+  "actuated": {
+    "mean_wait_s": 7.136540751890992,
+    "waiting_reduction_pct_vs_webster": 73.33648689008191,
+    "paired_wait_s_difference_ci95": [
+      18.463258785942493,
+      20.30448717948718
+    ],
+    "target_observed": true,
+    "target_established": false,
+    "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+  },
+  "longest_queue": {
+    "mean_wait_s": 15.73577001925125,
+    "waiting_reduction_pct_vs_webster": 41.20808318907356,
+    "paired_wait_s_difference_ci95": [
+      9.84664536741214,
+      11.628205128205128
+    ],
+    "target_observed": true,
+    "target_established": false,
+    "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+  },
+  "smoothed_hysteresis": {
+    "mean_wait_s": 8.741869661533,
+    "waiting_reduction_pct_vs_webster": 67.33866386684362,
+    "paired_wait_s_difference_ci95": [
+      17.900641025641026,
+      18.217252396166135
+    ],
+    "target_observed": true,
+    "target_established": false,
+    "reason": "Fixture-level observation only; real geometry, video calibration, held-out demands and larger paired-seed experiment required"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "config_sha256": "95103264278e216ad48bc92234adf545a3bef90ffff070e67d541acc2b27370b",
+  "counts_sha256": "b54f023c81468d9ceaee960531f88c232099f01be5e3fe40ae29e8871feca529",
+  "network_sha256": "1db1eddbcb56dd9119df6d5976c0659e2babadfbd18d0937434a087c87577a30",
+  "source_commit": "60a4ed83bd3c617a47905a962d1c1bb5869702e7",
+  "working_tree_dirty": false,
+  "source_hashes": {
+    "controller.py": "22acf55c4f75bcaa630616e995bba20438fe990d668398f4a9a02408b3d0f644",
+    "sumo_experiment.py": "5d32d4462f0fb89d89a188af91e3420946dc1243bc3344691275df9bbe8cea0b"
+  },
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "queue_noise": 0,
+  "config": {
+    "name": "synthetic-four-arm-demo",
+    "geometry_evidence": "synthetic",
+    "geometry_source": "Explicit test fixture, not surveyed or map-derived geometry",
+    "demand_evidence": "synthetic",
+    "demand_source": "demo_counts.csv, invented test counts, not video measurements",
+    "approaches": {
+      "N": [
+        0,
+        300
+      ],
+      "S": [
+        0,
+        -300
+      ],
+      "E": [
+        300,
+        0
+      ],
+      "W": [
+        -300,
+        0
+      ]
+    },
+    "speed_m_s": 13.89,
+    "saturation_veh_h_lane": 1800,
+    "warmup_s": 60,
+    "drain_s": 900,
+    "min_green_s": 10,
+    "max_green_s": 45,
+    "yellow_s": 3,
+    "all_red_s": 2,
+    "hysteresis_vehicles": 2,
+    "smoothing_tau_s": 5
+  },
+  "webster": {
+    "greens_s": [
+      24,
+      23
+    ],
+    "cycle_s": 57,
+    "raw_cycle_s": 56.84210526315789,
+    "critical_ratios": [
+      0.3259259259259259,
+      0.32222222222222224
+    ],
+    "saturation_ratio": 0.6481481481481481,
+    "oversaturated": false,
+    "lost_time_assumption_s": 10,
+    "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+  },
+  "movement_scope": "one lane per arm, through only; no turns or pedestrians"
+}
