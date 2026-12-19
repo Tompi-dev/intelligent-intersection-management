@@ -6,18 +6,19 @@ from xml.sax.saxutils import escape
 
 def vehicle_spec(record,image):
     r=record;review=r['review'];d=r['decision']
+    photo=r.get('media_kind')=='photo'
     plate=review['plate'] or 'Не распознан / не указан'
     statuses={'not_read':'Не распознан','operator_confirmed':'Подтверждено оператором',
               'operator_entered_unverified':'Ручной ввод, не подтверждён','automatic_unverified':'Автоматическое OCR, не подтверждено человеком'}
     blocks=[('title','Предварительная проверка автомобиля'),
         ('p',r['scope']),
-        ('table',[['Поле','Данные'],['ID трека',str(r['track_id'])],['Госномер',plate],
+        ('table',[['Поле','Данные'],['ID области фото' if photo else 'ID трека' if r.get('track_confirmed',True) else 'ID неподтверждённого наблюдения',str(r['track_id'])],['Госномер',plate],
             ['Статус номера',statuses.get(review['plate_status'],review['plate_status'])],
-            ['Класс модели',r['severity'].upper()],['Интервал видео',f"{r['observed_from_s']:.1f}–{r['observed_to_s']:.1f} с"],
+            ['Класс модели',r['severity'].upper()],['Источник','Одно фото; без временного подтверждения' if photo else f"Видео, {r['observed_from_s']:.1f}–{r['observed_to_s']:.1f} с"],
             ['Время отчёта',r['generated_at']],['Нормы проверены',r['law_reviewed_at']]]),
         ('heading','Вывод и рекомендуемое действие'),('p',d['title']),('p',d['action']),
         ('heading','Кадр и наблюдения модели'),
-        ('p',f"Кадр {r['representative_time_s']:.1f} с, ближайший к середине наблюдений этого трека. Рамки являются предложениями модели. Это не подтверждённая техническая диагностика."),
+        ('p',('Исходная фотография; одна модельная оценка, без повторного подтверждения. ' if photo else f"Кадр {r['representative_time_s']:.1f} с, ближайший к середине наблюдений этого трека. ")+'Рамки являются предложениями модели. Это не подтверждённая техническая диагностика.'),
         ('image',str(image)),
         ('p',f"Наблюдений: {r['observations']}; кадров с предложениями о повреждении: {r['proposal_frames']}. "
              + 'Принятые оценки тяжести по кадрам: '+(', '.join(f'{k} — {v}' for k,v in r['severity_votes'].items()) or 'нет')+'.'),

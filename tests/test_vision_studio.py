@@ -47,6 +47,13 @@ class StudioHTTPTests(unittest.TestCase):
         status,_,_=self.request('POST','/api/damage/photo',b'photo',{'Origin':'https://example.com'})
         self.assertEqual(status,403)
 
+    def test_full_photo_analysis_rejects_foreign_origin_and_oversize(self):
+        status,_,_=self.request('POST','/api/damage/photo-analysis',b'photo',{'Origin':'https://example.com'})
+        self.assertEqual(status,403)
+        status,_,_=self.request('POST','/api/damage/photo-analysis',b'',{'Content-Length':str(vision_studio.MAX_PHOTO+1)})
+        self.assertEqual(status,413)
+        self.assertFalse(vision_studio.LOCK.locked())
+
     def test_damage_photo_size_rejected_before_read(self):
         status,_,_=self.request('POST','/api/damage/photo',b'',{'Content-Length':str(vision_studio.MAX_PHOTO+1)})
         self.assertEqual(status,413)

@@ -37,10 +37,26 @@ def validate_review(review, rulebook=None):
     if len(set(defects))!=len(defects):raise ValueError('Repeated condition')
     if not isinstance(note,str) or len(note)>1500:raise ValueError('Inspection basis must be text up to 1500 characters')
     if defects and (not inspected or not note.strip()):
-        raise ValueError('Technical conditions need explicit in-person inspection confirmation and a written basis')
+        raise ValueError('Для технических неисправностей подтвердите очный осмотр и укажите его основание. Если осмотра не было, сохраните обычный отчёт по анализу без технических утверждений.')
     return dict(plate=plate or None,plate_status='operator_confirmed' if confirmed else 'operator_entered_unverified' if plate else 'not_read',
         plate_method='manual_entry' if plate else 'not_available',inspection_confirmed=inspected,
         operator_reported_defects=defects,inspection_basis=note.strip())
+
+
+def prepare_reviews(reviews, review_mode='visual', selected_ids=None):
+    """Visual reports never turn unchecked inspection drafts into technical facts."""
+    if review_mode not in {'visual','technical'}:raise ValueError('Choose visual or technical report mode')
+    if not isinstance(reviews,dict):raise ValueError('Reviews must map track IDs to review fields')
+    prepared={}
+    for key,value in reviews.items():
+        if selected_ids is not None and key not in selected_ids:continue
+        if not isinstance(value,dict):raise ValueError('Review must be an object')
+        value=dict(value)
+        if review_mode=='visual':
+            value.update(defects=[],inspection_confirmed=False,inspection_basis='')
+        validate_review(value)
+        prepared[key]=value
+    return prepared
 
 
 def recommendation(severity,review,rk_confirmed=False,is_demo=False,rulebook=None):
@@ -105,7 +121,8 @@ def vehicle_record(result,track,review,rk_confirmed,report_id):
     t,car=min(observations,key=lambda observation:abs(observation[0]-midpoint))
     demo=result['source'].get('id') in book['demo_source_ids']
     decision=recommendation(track['severity'],review,rk_confirmed,demo,book)
-    return dict(report_id=report_id,track_id=track['id'],severity=track['severity'],
+    return dict(report_id=report_id,track_id=track['id'],track_confirmed=track.get('tracked',True),severity=track['severity'],media_kind=result.get('media_kind','video'),
+        temporal_evidence=result.get('media_kind')!='photo' and track.get('tracked',True),
         severity_votes=track['severity_votes'],candidate_damage=track['candidate_damage'],
         observed_from_s=track['first_s'],observed_to_s=track['last_s'],observations=track['observations'],
         proposal_frames=track['proposal_frames'],types=list(types.values()),representative_time_s=t,
@@ -114,10 +131,20 @@ def vehicle_record(result,track,review,rk_confirmed,report_id):
         model_manifest=result['manifest'],law_reviewed_at=book['reviewed_at'],law_rules_sha256=sha(RULES),
         law_sources=book['sources'],generated_at=datetime.now(ZoneInfo('Asia/Almaty')).isoformat(timespec='seconds'),
         is_demo=demo,affects_signal_control=False,
-        scope='Предварительный локальный отчёт для проверки человеком; не постановление, не экспертиза и не страховая оценка')
+        scope='Предварительный визуальный отчёт для проверки человеком; не постановление, не экспертиза и не страховая оценка')
 
 
-def make_report_bundle(run_folder,out,mode='candidates',track_id=None,reviews=None,rk_confirmed=False):
+def evidence_frame(run_folder,result,time_s):
+    if result.get('media_kind')=='photo':
+        import cv2
+        frame=cv2.imread(str(Path(run_folder)/'frame.jpg'))
+        if frame is None:raise ValueError('The original photo is missing')
+        return frame
+    from src.damage_detection import read_video_frame
+    return read_video_frame(Path(run_folder)/'video.mp4',time_s)
+
+
+def make_report_bundle(run_folder,out,mode='candidates',track_id=None,reviews=None,rk_confirmed=False,review_mode='visual'):
     from src.damage_detection import read_video_frame
     from src.damage_video import paint
     from src.vehicle_report_documents import write_vehicle_documents,write_summary_documents
@@ -130,13 +157,13 @@ def make_report_bundle(run_folder,out,mode='candidates',track_id=None,reviews=No
     if not isinstance(reviews,dict):raise ValueError('Reviews must map track IDs to review fields')
     known={str(t['id']) for t in result['tracks']}
     if set(reviews)-known:raise ValueError('Review refers to a track outside this run')
-    for review in reviews.values():validate_review(review)
     if mode=='single':
         if isinstance(track_id,bool) or not isinstance(track_id,int) or str(track_id) not in known:
             raise ValueError('Choose a track from this analysis')
         selected=[t for t in result['tracks'] if t['id']==track_id]
     elif mode=='all':selected=result['tracks']
     else:selected=[t for t in result['tracks'] if t['candidate_damage']]
+    reviews=prepare_reviews(reviews,review_mode,{str(t['id']) for t in selected})
     if len(selected)>100:raise ValueError('Export at most 100 tracks at a time; use single-track reports')
     if not selected:raise ValueError('No tracks match this export; choose a specific track or all tracks')
     out.mkdir(parents=True,exist_ok=False)
@@ -145,14 +172,15 @@ def make_report_bundle(run_folder,out,mode='candidates',track_id=None,reviews=No
     records=[]
     for i,track in enumerate(selected):
         record=vehicle_record(result,track,reviews.get(str(track['id']),{}),rk_confirmed,out.name)
+        record['report_mode']=review_mode
         folder=out/f'vehicle-{track["id"]:04d}';folder.mkdir()
-        frame=read_video_frame(run_folder/'video.mp4',record['representative_time_s'])
+        frame=evidence_frame(run_folder,result,record['representative_time_s'])
         image=folder/'evidence.jpg'
         if not cv2.imwrite(str(image),paint(frame,[record['representative_vehicle']])):raise OSError('Cannot save report evidence')
         record['evidence_sha256']=sha(image)
         plate=record.get('plate_ocr',{})
         if plate.get('text') and plate.get('box') is not None and plate.get('time_s') is not None:
-            plate_frame=read_video_frame(run_folder/'video.mp4',plate['time_s'])
+            plate_frame=evidence_frame(run_folder,result,plate['time_s'])
             h,w=plate_frame.shape[:2]
             x,y,r,b=[int(v*(w if j%2==0 else h)) for j,v in enumerate(plate['box'])]
             crop=plate_frame[max(0,y):min(h,b),max(0,x):min(w,r)]
@@ -163,7 +191,7 @@ def make_report_bundle(run_folder,out,mode='candidates',track_id=None,reviews=No
         records.append(record)
         status(state='processing',progress=(i+1)/(len(selected)+1),message=f'Documents for {i+1}/{len(selected)} tracks complete')
     write_summary_documents(records,out)
-    export=dict(report_id=out.name,run=run_folder.name,mode=mode,vehicles=len(records),
+    export=dict(report_id=out.name,run=run_folder.name,mode=mode,review_mode=review_mode,vehicles=len(records),
         counts=dict(Counter(r['severity'] for r in records)),
         source_analysis_sha256=sha(run_folder/'damage-video.json'),law_rules_sha256=sha(RULES),
         fine_issued=False,operator_statements_independently_verified=False,

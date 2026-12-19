@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from src.damage_severity import assess_severity, interpret_scores
-from src.damage_video import DamageHistory, aggregate_severity, global_damage_box, source_video
+from src.damage_video import DamageHistory, aggregate_severity, global_damage_box, source_video,vehicle_observations,vehicle_tracker
 from train_severity import classification_metrics
 
 
@@ -39,6 +39,26 @@ class SeverityTests(unittest.TestCase):
 
 
 class DamageVideoTests(unittest.TestCase):
+    def test_vehicle_detections_remain_visible_before_a_track_is_confirmed(self):
+        import numpy as np
+        from types import SimpleNamespace
+        from src.onnx_yolo import Boxes
+        class Detector:
+            def predict(self,image,**options):
+                self.options=options
+                return [SimpleNamespace(boxes=Boxes([[10,10,150,120],[180,10,290,120]],[.8,.9],[2,5]))]
+        class UnconfirmedTracker:
+            def update(self,*args,**kwargs):return np.empty((0,8))
+        detector=Detector();rows=vehicle_observations(detector,np.zeros((200,320,3),np.uint8),UnconfirmedTracker(),4)
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(not r['tracked'] and r['id']<0 for r in rows))
+        self.assertEqual({r['cls'] for r in rows},{2,5})
+        self.assertEqual(set(detector.options['classes']),{2,3,5,7})
+
+    def test_tracker_buffer_scales_with_sample_rate(self):
+        self.assertEqual(vehicle_tracker(2).args.track_buffer,6)
+        self.assertEqual(vehicle_tracker(5).args.track_buffer,15)
+
     def test_clip_severity_ties_and_single_observations_are_unknown(self):
         self.assertEqual(aggregate_severity({'severe':9,'medium':9}),'unknown')
         self.assertEqual(aggregate_severity({'severe':1}),'unknown')

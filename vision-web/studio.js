@@ -163,7 +163,7 @@ async function requestDamage(url,options){
  if(damageBusy)return;
  damageBusy=true;
  for(const id of ['damage-photo','damage-frame','damage-demo'])$(id).disabled=true;
- $('damage-message').textContent='YOLO11 обрабатывает изображение на этом Mac…';
+ $('damage-message').textContent='YOLO11 обрабатывает изображение на сервере…';
  $('damage-image').hidden=true;$('damage-results').textContent='';
  try{
   const d=await get(url,options),base='/runs/'+encodeURIComponent(d.folder)+'/';
@@ -174,7 +174,7 @@ async function requestDamage(url,options){
  }catch(e){$('damage-message').textContent=e.message;}
  finally{damageBusy=false;for(const id of ['damage-photo','damage-frame','damage-demo'])$(id).disabled=false;}
 }
-$('damage-photo').onclick=()=>$('damage-file').click();
+$('damage-photo').onclick=()=>$('dv-photo-attach').click();
 $('damage-file').onchange=()=>{
  const file=$('damage-file').files[0];$('damage-file').value='';if(!file)return;
  if(file.size>12*1024*1024){$('damage-message').textContent='Выберите фото до 12 МБ.';return;}

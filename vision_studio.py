@@ -32,7 +32,7 @@ SOURCE_FILES = ['src/vision.py','src/controller.py','src/traffic_analysis.py','s
                 'src/sumorl_bridge.py','src/vehicle_inspection.py','train_inspection.py',
                 'src/damage_detection.py','src/damage_data.py','src/damage_evaluation.py','prepare_damage_dataset.py',
                 'train_damage.py','evaluate_damage.py','install_damage.py','labelstudio_damage.py',
-                'src/damage_video.py','src/damage_severity.py','prepare_severity.py','train_severity.py',
+                'src/damage_video.py','src/damage_photo.py','src/damage_severity.py','prepare_severity.py','train_severity.py',
                 'src/damage_reporting.py','src/vehicle_report_documents.py','src/number_plates.py',
                 'src/onnx_yolo.py','src/inference_backend.py','export_hosted_onnx.py']
 
@@ -177,6 +177,18 @@ def damage_video_job(run, payload,runs=None):
         release_runtime();LOCK.release()
 
 
+def damage_photo_job(run,raw,filename,scope,runs=None):
+    out=select_runs(runs)/run
+    try:
+        from src.damage_photo import process_damage_photo
+        process_damage_photo(raw,out,filename,scope)
+    except Exception as exc:
+        out.mkdir(parents=True,exist_ok=True)
+        write_json(out/'status.json',dict(state='error',progress=0,message=str(exc)))
+    finally:
+        release_runtime();LOCK.release()
+
+
 def damage_report_job(run,name,payload,runs=None):
     RUNS=select_runs(runs)
     out=RUNS/run/'reports'/name
@@ -184,7 +196,7 @@ def damage_report_job(run,name,payload,runs=None):
         from src.damage_reporting import make_report_bundle
         make_report_bundle(RUNS/run,out,mode=payload.get('mode','candidates'),
             track_id=payload.get('track_id'),reviews=payload.get('reviews',{}),
-            rk_confirmed=payload.get('rk_confirmed',False))
+            rk_confirmed=payload.get('rk_confirmed',False),review_mode=payload.get('review_mode','visual'))
     except Exception as exc:
         out.mkdir(parents=True,exist_ok=True)
         write_json(out/'status.json',dict(state='error',progress=0,message=str(exc)))
@@ -214,7 +226,7 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError as exc:
             self.json(500,{'error':str(exc)});return
         if url.path == '/api/health':
-            self.json(200, dict(app='intersection-vision-studio', version=9, busy=LOCK.locked(),hosting=hosting_limits()))
+            self.json(200, dict(app='intersection-vision-studio', version=10, busy=LOCK.locked(),hosting=hosting_limits()))
         elif url.path == '/source-code.zip':
             path=ROOT/'deployment/source-code.zip'
             if path.is_file():self.send_file(path)
@@ -237,7 +249,7 @@ class Handler(SimpleHTTPRequestHandler):
             runs=[]
             for path in sorted(RUNS.glob('*/damage-video.json'),key=lambda p:p.stat().st_mtime,reverse=True):
                 data=json.loads(path.read_text())
-                runs.append(dict(id=path.parent.name,title=data['source']['title'],summary=data['summary'],source_id=data['source'].get('id')))
+                runs.append(dict(id=path.parent.name,title=data['source']['title'],summary=data['summary'],source_id=data['source'].get('id'),media_kind=data.get('media_kind','video')))
             folder=ROOT/'artifacts/train-severity-v1'
             history=[]
             if (folder/'results.csv').is_file():
@@ -392,6 +404,27 @@ class Handler(SimpleHTTPRequestHandler):
             RUNS=request_root(self,select_runs())
             ensure_storage(RUNS)
             length = int(self.headers.get('Content-Length', 0))
+            if urlsplit(self.path).path == '/api/damage/photo-analysis':
+                if not 0 < length <= MAX_PHOTO:
+                    self.json(413, {'error':'Choose a JPG, PNG or WebP photo up to 12 MB'});return
+                args=parse_qs(urlsplit(self.path).query)
+                scope=args.get('scope',['closeup'])[0]
+                if scope not in {'closeup','scene'}:raise ValueError('Choose closeup or scene photo scope')
+                filename=args.get('filename',['vehicle-photo.jpg'])[0].replace('\\','/').split('/')[-1][:200]
+                if not LOCK.acquire(blocking=False):
+                    self.json(409,{'error':'Wait for current processing to finish'});return
+                try:
+                    ensure_storage(RUNS,length)
+                    raw=self.rfile.read(length)
+                    if len(raw)!=length:raise ValueError('Photo upload was interrupted')
+                    run='damage-photo-'+uuid.uuid4().hex
+                    out=RUNS/run;out.mkdir()
+                    write_json(out/'status.json',dict(state='processing',progress=0,message='Photo received; starting analysis…'))
+                    worker=threading.Thread(target=damage_photo_job,args=(run,raw,filename,scope,RUNS),daemon=True)
+                    worker.start()
+                except Exception:
+                    LOCK.release();raise
+                self.json(202,dict(run=run));return
             if urlsplit(self.path).path == '/api/damage/photo':
                 if not 0 < length <= MAX_PHOTO:
                     self.json(413, {'error': 'Choose a JPG, PNG or WebP photo up to 12 MB'}); return
@@ -443,7 +476,7 @@ class Handler(SimpleHTTPRequestHandler):
                 elif isinstance(seconds,bool) or not isinstance(seconds,(int,float)) or not math.isfinite(seconds) or not 1<=seconds<=15:
                     raise ValueError('Hosted analysis is limited to the first 15 seconds per video')
             if urlsplit(self.path).path == '/api/damage/reports':
-                from src.damage_reporting import validate_review
+                from src.damage_reporting import prepare_reviews
                 run=payload.get('run','')
                 if not isinstance(run,str) or not NAME.fullmatch(run) or not (RUNS/run/'damage-video.json').is_file():
                     raise ValueError('Choose a completed damage video analysis')
@@ -451,7 +484,17 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError('Choose a report mode')
                 reviews=payload.get('reviews',{})
                 if not isinstance(reviews,dict):raise ValueError('Reviews must map track IDs to review fields')
-                for review in reviews.values():validate_review(review)
+                analysis=json.loads((RUNS/run/'damage-video.json').read_text())
+                known={str(t['id']) for t in analysis['tracks']}
+                if set(reviews)-known:raise ValueError('Review refers to a subject outside this analysis')
+                mode=payload.get('mode','candidates')
+                if mode=='single':
+                    identity=payload.get('track_id')
+                    if isinstance(identity,bool) or not isinstance(identity,int) or str(identity) not in known:
+                        raise ValueError('Choose a subject from this analysis')
+                    selected={str(identity)}
+                else:selected={str(t['id']) for t in analysis['tracks'] if mode=='all' or t['candidate_damage']}
+                prepare_reviews(reviews,payload.get('review_mode','visual'),selected)
                 if not isinstance(payload.get('rk_confirmed',False),bool):raise ValueError('Jurisdiction confirmation must be boolean')
                 if not LOCK.acquire(blocking=False):
                     self.json(409,{'error':'Wait for current processing to finish'});return

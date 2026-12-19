@@ -1,0 +1,147 @@
+{
+  "checked_at": "2026-12-19T19:50:18.560775+00:00",
+  "same_public_source": "https://www.pexels.com/video/a-wrecked-car-on-the-street-3974558/",
+  "input_sha256": "399dfc2236e0199989d453faf2c9b1e06aa7269821187da4efe517cade640d05",
+  "seconds": 15,
+  "sampled_frames": 30,
+  "old_assessable_observations": 19,
+  "new_diagnostics": {
+    "vehicle_observations": 153,
+    "frames_without_vehicles": 0,
+    "untracked_observations": 88,
+    "assessable_observations": 36,
+    "abstention_reasons": {
+      "Vehicle detected; damage/severity training covers passenger cars, not this class": 10,
+      "Image is smaller than 256 pixels on its shorter side": 107
+    },
+    "omitted_observations": 21
+  },
+  "new_summary": {
+    "unique_tracks": 12,
+    "subject_records": 12,
+    "untracked_observations": 88,
+    "candidate_damage_tracks": 2,
+    "severity_counts": {
+      "unknown": 12
+    },
+    "elapsed_s": 25.5,
+    "frames": 30,
+    "frames_with_proposals": 26
+  },
+  "interpretation": "Coverage/debugging regression only; no video ground truth or accuracy improvement is established",
+  "python_tests": 151,
+  "js_tests": 8,
+  "real_photo_checks": [
+    {
+      "input": "hitl-0003.jpg",
+      "summary": {
+        "unique_tracks": 0,
+        "subject_records": 1,
+        "photo_subjects": 1,
+        "candidate_damage_tracks": 1,
+        "severity_counts": {
+          "medium": 1
+        },
+        "elapsed_s": 0.37,
+        "frames": 1,
+        "frames_with_proposals": 1
+      },
+      "report_vehicles": 1,
+      "source": "Locked HITL test, first three filenames; no example selection by outcome"
+    },
+    {
+      "input": "hitl-0004.jpg",
+      "summary": {
+        "unique_tracks": 0,
+        "subject_records": 1,
+        "photo_subjects": 1,
+        "candidate_damage_tracks": 1,
+        "severity_counts": {
+          "light": 1
+        },
+        "elapsed_s": 0.22,
+        "frames": 1,
+        "frames_with_proposals": 1
+      },
+      "report_vehicles": 1,
+      "source": "Locked HITL test, first three filenames; no example selection by outcome"
+    },
+    {
+      "input": "hitl-0011.jpg",
+      "summary": {
+        "unique_tracks": 0,
+        "subject_records": 1,
+        "photo_subjects": 1,
+        "candidate_damage_tracks": 1,
+        "severity_counts": {
+          "unknown": 1
+        },
+        "elapsed_s": 0.35,
+        "frames": 1,
+        "frames_with_proposals": 1
+      },
+      "report_vehicles": 1,
+      "source": "Locked HITL test, first three filenames; no example selection by outcome"
+    }
+  ],
+  "linux_http": {
+    "url": "http://127.0.0.1:8891",
+    "photo": {
+      "run": "damage-photo-0ecf04042be84470bc2b2219a94da967",
+      "summary": {
+        "unique_tracks": 0,
+        "subject_records": 1,
+        "photo_subjects": 1,
+        "candidate_damage_tracks": 1,
+        "severity_counts": {
+          "medium": 1
+        },
+        "elapsed_s": 0.8,
+        "frames": 1,
+        "frames_with_proposals": 1
+      },
+      "report_files": {
+        "summary.pdf": 50586,
+        "summary.docx": 38501,
+        "summary.csv": 149,
+        "vehicle-reports.zip": 474827
+      }
+    },
+    "technical_draft_without_basis": "rejected",
+    "visual_report_with_same_draft": "saved without technical assertions",
+    "visitor_isolation": "passed",
+    "video": {
+      "run": "damage-video-0f6ea3f8c77a4675ba9e7a040ed9da18",
+      "summary": {
+        "unique_tracks": 2,
+        "subject_records": 2,
+        "untracked_observations": 1,
+        "candidate_damage_tracks": 1,
+        "severity_counts": {
+          "medium": 1,
+          "unknown": 1
+        },
+        "elapsed_s": 5.24,
+        "frames": 6,
+        "frames_with_proposals": 6
+      },
+      "diagnostics": {
+        "vehicle_observations": 9,
+        "frames_without_vehicles": 0,
+        "untracked_observations": 1,
+        "assessable_observations": 7,
+        "abstention_reasons": {
+          "Vehicle detected; damage/severity training covers passenger cars, not this class": 2
+        },
+        "omitted_observations": 0
+      }
+    }
+  },
+  "linux_limits": {
+    "memory_bytes": 536870912,
+    "cpus": 1,
+    "peak_bytes": 314822656,
+    "oom_kill": 0,
+    "scope": "Fresh close-up photo, PDF/Word/CSV/ZIP, 3-second uploaded video, two isolated browser workspaces; no 0.1CPU latency claim"
+  }
+}

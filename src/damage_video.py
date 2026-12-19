@@ -67,6 +67,58 @@ def aggregate_severity(votes):
     return best
 
 
+def vehicle_tracker(sample_fps):
+    from types import SimpleNamespace
+    from third_party.bytetrack.byte_tracker import BYTETracker
+    return BYTETracker(SimpleNamespace(track_high_thresh=.25,track_low_thresh=.1,
+        new_track_thresh=.25,track_buffer=max(1,round(3*sample_fps)),match_thresh=.8,fuse_score=True))
+
+
+def vehicle_observations(detector,frame,tracker,index):
+    """Retain unconfirmed detections; absence of a track ID is not no vehicle."""
+    from src.onnx_yolo import Boxes
+    prediction=detector.predict(frame,classes=[2,3,5,7],device='cpu',imgsz=640,
+        conf=.1,agnostic_nms=True,verbose=False)[0]
+    boxes=prediction.boxes
+    if boxes is None:return []
+    raw=Boxes(boxes.xyxy.cpu().tolist(),boxes.conf.cpu().tolist(),boxes.cls.cpu().tolist())
+    active=tracker.update(raw,img=frame)
+    ids={int(row[-1]):int(row[4]) for row in active}
+    observations=[]
+    for n,(xy,score,cls) in enumerate(zip(raw.xyxy.tolist(),raw.conf.tolist(),raw.cls.tolist())):
+        if n not in ids and score<.25:continue
+        observations.append(dict(xy=xy,score=score,cls=int(cls),
+            id=ids.get(n,-(index*1000+n+1)),tracked=n in ids))
+    return sorted(observations,key=lambda r:(r['xy'][2]-r['xy'][0])*(r['xy'][3]-r['xy'][1]),reverse=True)
+
+
+def inspect_vehicle(frame,xy,identity,vehicle_class,confidence,tracked=True):
+    h,w=frame.shape[:2]
+    x,y,r,b=[max(0,min(w if i%2==0 else h,int(v))) for i,v in enumerate(xy)]
+    if r<=x or b<=y:return None
+    crop=frame[y:b,x:r]
+    if vehicle_class in {'car','photo subject'}:
+        damage=assess_damage(crop)
+        evaluation=assess_severity(crop,damage['findings'])
+    else:
+        damage=dict(findings=[],status='unknown',reason='Vehicle detected; damage/severity training covers passenger cars, not this class')
+        evaluation=dict(label='unknown',scores={},confidence=None,accepted=False,reason=damage['reason'])
+    box=[x/w,y/h,r/w,b/h]
+    return dict(id=identity,tracked=tracked,vehicle_class=vehicle_class,vehicle_confidence=confidence,
+        box=box,findings=[dict(f,box=global_damage_box(f['box'],box)) for f in damage['findings']],
+        damage_status=damage['status'],quality=damage.get('quality'),reason=damage['reason'],
+        severity=evaluation,repeat_evidence=False)
+
+
+def inspection_diagnostics(frames):
+    cars=[c for f in frames for c in f['vehicles']]
+    return dict(vehicle_observations=len(cars),frames_without_vehicles=sum(not f['vehicles'] for f in frames),
+        untracked_observations=sum(c.get('tracked') is False for c in cars),
+        assessable_observations=sum(c.get('quality',{}).get('assessable',False) for c in cars if c.get('quality')),
+        abstention_reasons=dict(Counter(c['reason'] for c in cars if c['damage_status']=='unknown')),
+        omitted_observations=sum(f.get('omitted_vehicles',0) for f in frames))
+
+
 def paint(frame, vehicles):
     import cv2
     out = frame.copy(); h,w = frame.shape[:2]
@@ -75,7 +127,7 @@ def paint(frame, vehicles):
         colour = {'light':(170,190,60),'medium':(40,170,245),'severe':(110,70,230)}.get(severity,(190,150,120))
         box = [int(v*(w if i%2==0 else h)) for i,v in enumerate(car['box'])]
         cv2.rectangle(out, tuple(box[:2]), tuple(box[2:]), colour, 2)
-        caption = f"#{car['id']} " + ('DAMAGE CANDIDATE' if found else 'not confirmed')
+        caption = (f"PHOTO #{car['id']} " if car.get('photo_subject') else f"#{car['id']} " if car.get('tracked',True) else 'UNTRACKED ') + ('DAMAGE CANDIDATE' if found else 'not confirmed')
         if found and severity != 'unknown': caption += ' / '+severity.upper()
         cv2.rectangle(out,(box[0], max(0,box[1]-25)),(min(w,box[0]+len(caption)*8+12),box[1]),colour,-1)
         cv2.putText(out,caption,(box[0]+4,max(14,box[1]-7)),cv2.FONT_HERSHEY_SIMPLEX,.42,(255,255,255),1,cv2.LINE_AA)
@@ -110,7 +162,7 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
     started = time.monotonic()
     with (out/'encode.log').open('w') as log:
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*ffmpeg_threads(),'-i',str(video.resolve()),
-            '-t',str(max_seconds),'-an','-vf',f"fps={sample_fps},scale='min(1280,iw)':-2",'-r',str(sample_fps),
+            '-t',str(max_seconds),'-an','-vf',f"fps={sample_fps},scale='min(1920,iw)':-2",'-r',str(sample_fps),
             '-c:v','libx264','-crf','21','-preset','fast','-movflags','+faststart',*ffmpeg_threads(),str(out/'video.mp4')],
             stdout=subprocess.DEVNULL,stderr=log,check=True,timeout=180)
     status(state='processing',progress=0,message='Loading vehicle, damage, severity and number-plate models…')
@@ -120,6 +172,7 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
     if not cap.isOpened() or not 0<fps<=120 or total<1:
         cap.release();raise ValueError('The video could not be decoded')
     detector = YOLO(str(ROOT/'models/yolo11n.pt'))
+    tracker=vehicle_tracker(sample_fps)
     localizer_manifest = json.loads((active_model_folder()/'model.json').read_text())
     severity = severity_manifest()
     plate_config=plate_manifest()
@@ -134,43 +187,28 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
             if not ok: raise ValueError('Video decoding stopped before the last frame')
             t = round(index/fps,3)
             plates=read_plates(frame)
-            pred = detector.track(frame,persist=True,tracker='bytetrack.yaml',classes=[2],
-                                  device='cpu',imgsz=640,conf=.25,agnostic_nms=True,verbose=False)[0]
-            vehicles = []
-            if pred.boxes is not None and pred.boxes.id is not None:
-                rows = list(zip(pred.boxes.xyxy.cpu().tolist(),pred.boxes.conf.cpu().tolist(),
-                                pred.boxes.id.cpu().tolist(),pred.boxes.cls.cpu().tolist()))
-                # Bound inference cost; omitted distant cars are explicitly counted.
-                rows.sort(key=lambda r:(r[0][2]-r[0][0])*(r[0][3]-r[0][1]),reverse=True)
-                for xy,score,tid,cls in rows[:12]:
-                    x,y,r,b = [max(0,min(w if i%2==0 else h,int(v))) for i,v in enumerate(xy)]
-                    if r<=x or b<=y: continue
-                    crop = frame[y:b,x:r]
-                    if int(cls)==2:
-                        damage = assess_damage(crop)
-                        evaluation = assess_severity(crop,damage['findings'])
-                    else:
-                        damage=dict(findings=[],status='unknown',reason='Severity training covers passenger cars, not this vehicle class')
-                        evaluation=dict(label='unknown',scores={},confidence=None,accepted=False,reason=damage['reason'])
-                    box = [x/w,y/h,r/w,b/h]
-                    findings = [dict(f,box=global_damage_box(f['box'],box)) for f in damage['findings']]
-                    repeated = history.update(int(tid),t,bool(findings))
-                    car = dict(id=int(tid),vehicle_class=detector.names[int(cls)],vehicle_confidence=round(score,4),
-                        box=box,findings=findings,damage_status=damage['status'],quality=damage.get('quality'),
-                        reason=damage['reason'],severity=evaluation,repeat_evidence=repeated,
-                        repeat_rule='At least two localized proposals in the last three observations of this track; heuristic')
-                    plate=match_plate(plates,box)
-                    if plate:plate_observations.setdefault(int(tid),[]).append(dict(plate,time_s=t))
-                    car['plate']=dict(consensus(plate_observations.get(int(tid),[])),
-                        observed_in_current_frame=plate is not None,box=plate['box'] if plate else None)
-                    vehicles.append(car)
-                    track = tracks.setdefault(int(tid),dict(id=int(tid),observations=0,proposal_frames=0,repeated_frames=0,
-                                                          severity_votes=Counter(),first_s=t,last_s=t))
-                    track['observations'] += 1; track['last_s']=t
-                    track['proposal_frames'] += bool(findings);track['repeated_frames'] += repeated
-                    if repeated and evaluation['label']!='unknown':track['severity_votes'][evaluation['label']] += 1
-                omitted = max(0,len(rows)-12)
-            else: omitted = 0
+            rows=vehicle_observations(detector,frame,tracker,index)
+            vehicles=[]
+            for row in rows[:12]:
+                tid=row['id']
+                car=inspect_vehicle(frame,row['xy'],tid,detector.names[row['cls']],round(row['score'],4),row['tracked'])
+                if car is None:continue
+                findings=car['findings'];evaluation=car['severity']
+                repeated=history.update(tid,t,bool(findings)) if row['tracked'] else False
+                car.update(repeat_evidence=repeated,
+                    repeat_rule='At least two localized proposals in the last three tracked observations; heuristic')
+                plate=match_plate(plates,car['box'])
+                if plate:plate_observations.setdefault(tid,[]).append(dict(plate,time_s=t))
+                car['plate']=dict(consensus(plate_observations.get(tid,[])),
+                    observed_in_current_frame=plate is not None,box=plate['box'] if plate else None)
+                vehicles.append(car)
+                if not row['tracked']:continue
+                track=tracks.setdefault(tid,dict(id=tid,tracked=row['tracked'],observations=0,proposal_frames=0,repeated_frames=0,
+                    severity_votes=Counter(),first_s=t,last_s=t))
+                track['observations']+=1;track['last_s']=t
+                track['proposal_frames']+=bool(findings);track['repeated_frames']+=repeated
+                if repeated and evaluation['label']!='unknown':track['severity_votes'][evaluation['label']]+=1
+            omitted=max(0,len(rows)-12)
             annotated = paint(frame,vehicles)
             writer.write(annotated)
             if index==0:
@@ -225,9 +263,9 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
                      candidate_damage=track['repeated_frames']>0)
         track['plate']=consensus(plate_observations.get(track['id'],[]))
         counts[label] += 1
-    result=dict(kind='vehicle_damage_video',version=2,source=source,width=w,height=h,duration_s=total/fps,
-        processed_fps=fps,frames=frames,tracks=list(tracks.values()),
-        summary=dict(unique_tracks=len(tracks),candidate_damage_tracks=sum(t['candidate_damage'] for t in tracks.values()),
+    result=dict(kind='vehicle_damage_video',version=3,media_kind='video',source=source,width=w,height=h,duration_s=total/fps,
+        processed_fps=fps,frames=frames,tracks=list(tracks.values()),diagnostics=inspection_diagnostics(frames),
+        summary=dict(unique_tracks=len(tracks),subject_records=len(tracks),untracked_observations=sum(c.get('tracked') is False for f in frames for c in f['vehicles']),candidate_damage_tracks=sum(t['candidate_damage'] for t in tracks.values()),
             severity_counts=dict(counts),elapsed_s=round(time.monotonic()-started,2),
             frames=len(frames),frames_with_proposals=sum(any(c['findings'] for c in f['vehicles']) for f in frames)),
         manifest=dict(video_sha256=sha(video),vehicle_model_sha256=sha(ROOT/'models/yolo11n.pt'),
@@ -235,7 +273,7 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
             localizer_sha256=localizer_manifest['sha256'],severity_sha256=severity['sha256'] if severity else None,
             localizer_version=localizer_manifest.get('version'),severity_version=severity.get('version') if severity else None,
             source_hashes={p:sha(ROOT/p) for p in ('src/damage_video.py','src/damage_detection.py','src/damage_severity.py','src/number_plates.py')},
-            tracker='ByteTrack',inference_device='cpu',inference_backend=runtime_info(),
+            tracker='ByteTrack with untracked detections retained',track_buffer_seconds=3,processing_width_limit=1920,inference_device='cpu',inference_backend=runtime_info(),
             exported_vehicle_model=getattr(detector,'record',None),accuracy_validated_on_video=False,
             localizer_test=localizer_manifest.get('operating_point_evaluation'),
             severity_test=severity.get('held_out_evaluation') if severity else None),
@@ -244,7 +282,8 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
             'No finding is not evidence of an undamaged car; unknown does not mean light',
             'Two-of-three repeated proposals are a heuristic, not independent verification',
             'Model scores are not calibrated probabilities or percent physical damage',
-            'This inspection detects passenger cars only; bus/truck/motorcycle inspection is unsupported',
+            'Cars, buses, trucks and motorcycles are detected; damage/severity covers passenger cars only',
+            'Untracked detections have observation IDs, are not unique vehicles and cannot vote for temporal severity',
             'Largest 12 tracked vehicles per sampled frame are evaluated; others counted as omitted',
             'Tracking at a reduced frame rate may split or merge IDs; counts are track counts',
             'No impact on traffic lights or mechanical/insurance/safety decisions'],

@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from src.damage_reporting import recommendation,validate_review,vehicle_record
+from src.damage_reporting import recommendation,validate_review,vehicle_record,prepare_reviews
 from src.number_plates import consensus,match_plate,normalize_plate
 
 
@@ -38,6 +38,24 @@ class ReportingTests(unittest.TestCase):
         for r in ({'plate_confirmed':True},{'plate':'<script>'},{'plate':'A\nB'},{'plate':'A'*33}):
             with self.assertRaises(ValueError):validate_review(r)
         self.assertEqual(validate_review({})['plate_status'],'not_read')
+
+    def test_visual_report_saves_without_turning_incomplete_inspection_into_facts(self):
+        drafts={'1':dict(plate='TEST123',defects=['brakes_inoperative'],inspection_confirmed=False,inspection_basis='')}
+        result=prepare_reviews(drafts,'visual')
+        self.assertEqual(result['1']['defects'],[])
+        self.assertFalse(result['1']['inspection_confirmed'])
+        self.assertEqual(result['1']['plate'],'TEST123')
+        self.assertEqual(drafts['1']['defects'],['brakes_inoperative'])
+        with self.assertRaises(ValueError):prepare_reviews(drafts,'technical')
+
+    def test_unfinished_other_vehicle_does_not_block_single_vehicle_export(self):
+        drafts={'1':{},'2':dict(defects=['brakes_inoperative'])}
+        self.assertEqual(prepare_reviews(drafts,'technical',{'1'}),{'1':{}})
+        with self.assertRaises(ValueError):prepare_reviews(drafts,'technical',{'1','2'})
+
+    def test_visual_mode_does_not_relax_plate_validation(self):
+        with self.assertRaises(ValueError):prepare_reviews({'1':{'plate_confirmed':True}},'visual')
+        with self.assertRaises(ValueError):prepare_reviews({},'invented')
 
     def test_foreign_demo_cannot_become_an_rk_violation_by_a_checkbox(self):
         d=recommendation('severe',validate_review({}),True,True)
