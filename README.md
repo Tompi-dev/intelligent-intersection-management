@@ -16,11 +16,11 @@ python vision_studio.py --port 8790
 FFmpeg and Git must also be available. Open `http://127.0.0.1:8790/`. Docker installs system dependencies and uses CPU-only Torch:
 
 ```sh
-docker build -t intersection-vision .
-docker run --rm -p 8080:8080 -e IIM_PUBLIC_ORIGIN=http://localhost:8080 intersection-vision
+docker build -f Dockerfile.render -t intersection-vision .
+docker run --rm -p 8080:10000 -e IIM_PUBLIC_ORIGIN=http://localhost:8080 intersection-vision
 ```
 
-Open `http://localhost:8080/`. An HTTPS deployment must set `IIM_PUBLIC_ORIGIN` to its actual origin. Railway injects `PORT`; the application binds to `0.0.0.0` in hosted mode. Health endpoint: `/api/health`.
+Open `http://localhost:8080/`. An HTTPS deployment must set `IIM_PUBLIC_ORIGIN` to its actual origin. Render injects `PORT`; the application binds to `0.0.0.0` in hosted mode. Health endpoint: `/api/health`.
 
 ## What works
 
@@ -34,7 +34,7 @@ Open `http://localhost:8080/`. An HTTPS deployment must set `IIM_PUBLIC_ORIGIN` 
 
 Hosted mode allows uploads up to 50 MB and analysis of the first 15 seconds. One model job runs at a time across the service. Each browser has a separate opaque-cookie workspace with a 350 MB storage allowance. Workspaces expire after six hours of inactivity and may disappear on a restart or deployment; download reports you need to keep. Public demo MP4s are shared read-only files; result metadata, new uploads and reports are separated.
 
-There are no accounts, permanent database, background queue or service-level availability guarantee in this version. Railway billing and sufficient RAM are required to run the backend. A Docker/Linux build has not yet been verified; macOS API/inference checks do not establish Linux compatibility.
+There are no accounts, permanent database, background queue or service-level availability guarantee in this version. The Render deployment uses the Free compute plan, a Torch-free ONNX FP32 runtime and the existing trained YOLO11 weights. Free services sleep when idle and temporary uploads disappear on sleep/restart. Build and memory-test evidence is recorded separately from model accuracy metrics.
 
 ## Evidence and limitations
 
@@ -54,4 +54,4 @@ python -m unittest discover -s tests -q
 node --test tests/traffic_control.test.cjs
 ```
 
-The full local suite passed 139 tests before preparing this bundle. A hosted-mode test on the packaged files uploaded a public clip, ran actual damage/severity/OCR inference, downloaded Word/PDF/CSV/ZIP exports and checked that another visitor could not access those uploads, results or exports. This was a loopback check, not a successful Railway deployment.
+The full local suite passed 142 tests before preparing this bundle. A hosted-mode test on the packaged files uploaded a public clip, ran actual damage/severity/OCR inference, downloaded Word/PDF/CSV/ZIP exports and checked that another visitor could not access those uploads, results or exports. The packaged application was checked locally. Live Render deployment is verified separately; resource measurements are in deployment/render-runtime-check.json.

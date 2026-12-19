@@ -28,6 +28,8 @@ def engine():
     from open_image_models import create_detector
     options=ort.SessionOptions();options.intra_op_num_threads=2;options.inter_op_num_threads=1
     options.log_severity_level=3;options.enable_profiling=False
+    from src.inference_backend import lightweight
+    if lightweight():options.enable_cpu_mem_arena=False;options.enable_mem_pattern=False
     detector=create_detector(folder/'detector.onnx',backend='yolo_v9',class_labels=['License Plate'],
         conf_thresh=config['detector_threshold'],providers=['CPUExecutionProvider'],sess_options=options)
     return ALPR(detector=detector,ocr_model=None,ocr_model_path=folder/'ocr.onnx',

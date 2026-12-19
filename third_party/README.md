@@ -6,3 +6,5 @@
 - **Ultralytics YOLO11**, existing model dependency: https://github.com/ultralytics/ultralytics — AGPL-3.0 / Enterprise; code/model and video licenses are separate.
 
 New bridge, guards, HTTP jobs and UI integration are IIM project changes. Upstream work and results must be cited separately from our own experiments. No upstream performance claims are copied into IIM evaluation.
+
+Free-hosting inference keeps the same YOLO11 weights exported as FP32 ONNX. `third_party/bytetrack/` contains a pinned subset from installed Ultralytics 8.4.222, under AGPL-3.0, with original and adapted file hashes and the complete licence. Association/Kalman logic is preserved; NumPy geometry replaces Torch geometry and package-global imports. This is upstream ByteTrack reuse, not a new tracking method. `src/onnx_yolo.py` provides the application's limited inference/result adapter; its export parity is checked separately from dataset accuracy.

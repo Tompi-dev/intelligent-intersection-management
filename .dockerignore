@@ -28,3 +28,4 @@ artifacts/vision/*/reports
 artifacts/vision/*/reports/**
 *.log
 *.zip
+!deployment/source-code.zip

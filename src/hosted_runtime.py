@@ -20,13 +20,17 @@ def enabled():return os.environ.get('IIM_HOSTED')=='1'
 
 def limits():
     return dict(enabled=enabled(),max_upload_mb=50 if enabled() else 500,
-                max_clip_seconds=15 if enabled() else 600,retention_hours=6 if enabled() else None)
+                max_clip_seconds=15 if enabled() else 600,retention_hours=6 if enabled() else None,
+                free_compute=os.environ.get('IIM_FREE_HOST')=='1',
+                source_available=(ROOT/'deployment/source-code.zip').is_file())
 
 
 def public_origin():
     origin=os.environ.get('IIM_PUBLIC_ORIGIN','').rstrip('/')
     if not origin and os.environ.get('RAILWAY_PUBLIC_DOMAIN'):
         origin='https://'+os.environ['RAILWAY_PUBLIC_DOMAIN']
+    if not origin and os.environ.get('RENDER_EXTERNAL_URL'):
+        origin=os.environ['RENDER_EXTERNAL_URL'].rstrip('/')
     return origin
 
 

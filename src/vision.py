@@ -233,11 +233,13 @@ def export_counts(folder, events, duration, profile, source):
 
 
 def model_weights(name):
-    from ultralytics import YOLO
     import shutil
     weights = ROOT / 'models' / name
     weights.parent.mkdir(parents=True, exist_ok=True)
     if not weights.exists():
+        from src.inference_backend import lightweight
+        if lightweight():raise ValueError('Required pinned model weights are not installed')
+        from ultralytics import YOLO
         downloaded = YOLO(name)
         shutil.move(str(downloaded.ckpt_path), weights)
     return weights
@@ -246,8 +248,9 @@ def model_weights(name):
 def select_video_model(video, device='cpu'):
     """Compare vehicle detection evidence; this is a heuristic, not camera calibration."""
     import cv2
-    from ultralytics import YOLO
-    cap = cv2.VideoCapture(str(video))
+    from src.inference_backend import yolo_class,video_capture
+    YOLO=yolo_class()
+    cap = video_capture(video)
     samples = []
     try:
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -278,10 +281,13 @@ def select_video_model(video, device='cpu'):
 def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None,
             device='cpu'):
     import cv2
-    import torch
-    from ultralytics import YOLO
+    from src.inference_backend import yolo_class,configure_threads,runtime_info,lightweight,ffmpeg_threads,video_capture
+    YOLO=yolo_class();configure_threads()
     from src.controller import SmoothedController
     profile = load_profile(profile_path)
+    if lightweight():
+        profile['inference_imgsz']=640;profile['processing_width']=960
+        profile['runtime_note']='ONNX FP32 at 640px; original calibrated coordinates remain normalized'
     if not 1 <= sample_fps <= 30:
         raise ValueError('sample_fps must be between 1 and 30')
     if max_seconds is not None and (not math.isfinite(max_seconds) or max_seconds <= 0):
@@ -299,14 +305,14 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
         preview = out / 'video.mp4'
         # Some WebM files advertise a 30000 fps timebase to OpenCV. Normalize
         # timestamps with FFmpeg before sampling; retain the original hash.
-        command = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(Path(video).resolve())]
+        command = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', *ffmpeg_threads(), '-i', str(Path(video).resolve())]
         if max_seconds:
             command += ['-t', str(max_seconds)]
         command += ['-an', '-vf', f"scale={profile.get('processing_width',960)}:-2", '-r', '30', '-c:v', 'libx264',
-                    '-preset', 'fast', '-crf', '24', '-movflags', '+faststart', str(preview)]
+                    '-preset', 'fast', '-crf', '24', '-movflags', '+faststart', *ffmpeg_threads(), str(preview)]
         with (out / 'encode.log').open('w') as encode_log:
             subprocess.run(command, stdout=subprocess.DEVNULL, stderr=encode_log, check=True)
-        cap = cv2.VideoCapture(str(preview))
+        cap = video_capture(preview)
         fps = cap.get(cv2.CAP_PROP_FPS)
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         if not cap.isOpened() or not math.isfinite(fps) or fps <= 0 or total <= 0:
@@ -411,7 +417,9 @@ def process(video, profile_path, out, source, *, sample_fps=10, max_seconds=None
                 mean_inference_ms=round(sum(cpu_times) / len(cpu_times), 2),
                 elapsed_s=round(time.monotonic() - started, 2)),
             manifest=dict(model='YOLO11n-OBB DOTAv1-pretrained' if '-obb' in weights.name else 'YOLO11n COCO-pretrained', tracker='ByteTrack', device=device,
-                torch_version=torch.__version__, video_sha256=sha(video), model_sha256=sha(weights),
+                torch_version=runtime_info()['version'] if not lightweight() else None,
+                inference_backend=runtime_info(), video_sha256=sha(video), model_sha256=sha(weights),
+                exported_model=getattr(model,'record',None),
                 profile_sha256=sha(profile_path), pipeline_sha256=pipeline_hash, source_commit=git.stdout.strip(),
                 model_license='Ultralytics AGPL-3.0 / Enterprise',
                 model_selection=selection,

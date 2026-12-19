@@ -1,0 +1,15 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 \
+    IIM_HOSTED=1 IIM_INFERENCE_BACKEND=onnx PORT=10000 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git libglib2.0-0 fonts-liberation2 \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-render.txt requirements-sumo.txt ./
+RUN pip install -r requirements-render.txt -r requirements-sumo.txt
+COPY . .
+RUN python build_source_archive.py
+RUN useradd --uid 1000 --create-home appuser && chown -R appuser:appuser /app
+USER appuser
+EXPOSE 10000
+CMD ["python", "vision_studio.py", "--host", "0.0.0.0"]

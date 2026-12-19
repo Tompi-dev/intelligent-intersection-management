@@ -22,7 +22,8 @@ def severity_manifest(folder=None):
 def load_classifier(weights, checksum):
     if hashlib.sha256(Path(weights).read_bytes()).hexdigest() != checksum:
         raise ValueError('Severity weights do not match the manifest')
-    from ultralytics import YOLO
+    from src.inference_backend import yolo_class
+    YOLO=yolo_class()
     model = YOLO(str(weights))
     if model.task != 'classify' or set(model.names.values()) != CLASSES:
         raise ValueError('Invalid severity classifier schema')

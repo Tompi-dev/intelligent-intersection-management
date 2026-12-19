@@ -1,0 +1,52 @@
+{
+  "architecture": "Linux ARM64 Docker on Apple M4",
+  "ram_limit_bytes": 536870912,
+  "cpu_limit": 0.1,
+  "clip_seconds": 15,
+  "video_input": "Licensed Pexels 3974558, 1920x1080, uploaded through HTTP",
+  "summary": {
+    "unique_tracks": 9,
+    "candidate_damage_tracks": 1,
+    "severity_counts": {
+      "unknown": 9
+    },
+    "elapsed_s": 511.5,
+    "frames": 30,
+    "frames_with_proposals": 19
+  },
+  "backend": {
+    "engine": "onnxruntime",
+    "version": "1.32.0"
+  },
+  "memory_peak_bytes": 464912384,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "files_bytes": {
+    "summary.pdf": 50965,
+    "summary.docx": 38721,
+    "summary.csv": 1101,
+    "vehicle-reports.zip": 11987146
+  },
+  "visitor_isolation": "passed",
+  "source_archive_range_download": "passed",
+  "report_timeout_note": "Original test used a 120s export timeout; export completed after that test timeout. Downloads verified by follow-up.",
+  "sumo": {
+    "policies": [
+      "webster",
+      "actuated",
+      "longest_queue",
+      "smoothed_hysteresis"
+    ],
+    "seeds": [
+      1
+    ],
+    "paired_routes_identical": true,
+    "transition_violations": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "memory_peak_bytes": 464912384,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+  }
+}

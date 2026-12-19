@@ -15,7 +15,7 @@
   el('dv-matrix').innerHTML='<table><thead><tr><th>True ↓ / Predicted →</th>'+t.matrix_order.map(c=>`<th>${escape(c)}</th>`).join('')+'</tr></thead><tbody>'+t.confusion_matrix.map((row,i)=>`<tr><th>${escape(t.matrix_order[i])}</th>${row.map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
  }
  async function libraryLoad(prefer){
-  library=await api('/api/damage-videos');if(library.hosting?.enabled){for(const o of [...el('dv-seconds').options])if(Number(o.value)>library.hosting.max_clip_seconds)o.remove();}
+  library=await api('/api/damage-videos');if(library.hosting?.free_compute&&!Array.from(el('dv-seconds').options).some(o=>o.value==='5')){el('dv-seconds').add(new Option('First 5 seconds · quick analysis','5'),0);el('dv-seconds').value='5';}if(library.hosting?.enabled){for(const o of [...el('dv-seconds').options])if(Number(o.value)>library.hosting.max_clip_seconds)o.remove();}
   const selected=el('dv-source').value;
   el('dv-source').innerHTML=Object.entries(library.sources).map(([id,s])=>`<option value="${escape(id)}">${escape(s.title)}${s.installed?'':' · download required'}</option>`).join('')+(upload?`<option value="${escape(upload.id)}">Attached: ${escape(upload.title)}</option>`:'');
   if([...el('dv-source').options].some(o=>o.value===selected))el('dv-source').value=selected;

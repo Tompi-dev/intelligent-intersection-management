@@ -93,27 +93,28 @@ def paint(frame, vehicles):
 
 def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
     import cv2
-    import torch
-    from ultralytics import YOLO
+    from src.inference_backend import yolo_class,configure_threads,runtime_info,ffmpeg_threads,video_capture,release_runtime
+    YOLO=yolo_class()
     from src.number_plates import read_plates,match_plate,consensus,manifest as plate_manifest
     if isinstance(max_seconds,bool) or not isinstance(max_seconds,(int,float)) or not math.isfinite(max_seconds) or not 1<=max_seconds<=60:
         raise ValueError('Choose 1–60 seconds for an offline damage run')
     if sample_fps not in {2,3,5}:
         raise ValueError('Choose a supported sampling frequency')
-    torch.set_num_threads(4)
+    configure_threads()
     video, out = Path(video), Path(out)
     if not out.resolve().is_relative_to((ROOT/'artifacts').resolve()):
         raise ValueError('Save damage runs inside this project artifacts directory for local review exports')
     out.mkdir(parents=True,exist_ok=False)
     status = lambda **kw:write_json(out/'status.json',kw)
-    status(state='processing',progress=0,message='Loading vehicle, damage, severity and number-plate models…')
+    status(state='processing',progress=0,message='Preparing the sampled video clip…')
     started = time.monotonic()
     with (out/'encode.log').open('w') as log:
-        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(video.resolve()),
-            '-t',str(max_seconds),'-an','-vf',"scale='min(1280,iw)':-2",'-r',str(sample_fps),
-            '-c:v','libx264','-crf','21','-preset','fast','-movflags','+faststart',str(out/'video.mp4')],
+        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*ffmpeg_threads(),'-i',str(video.resolve()),
+            '-t',str(max_seconds),'-an','-vf',f"fps={sample_fps},scale='min(1280,iw)':-2",'-r',str(sample_fps),
+            '-c:v','libx264','-crf','21','-preset','fast','-movflags','+faststart',*ffmpeg_threads(),str(out/'video.mp4')],
             stdout=subprocess.DEVNULL,stderr=log,check=True,timeout=180)
-    cap = cv2.VideoCapture(str(out/'video.mp4'))
+    status(state='processing',progress=0,message='Loading vehicle, damage, severity and number-plate models…')
+    cap = video_capture(out/'video.mp4')
     fps = cap.get(cv2.CAP_PROP_FPS); total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     w,h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     if not cap.isOpened() or not 0<fps<=120 or total<1:
@@ -184,9 +185,10 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
                 message=f'YOLO11 + damage + severity · {index+1}/{total} sampled frames')
     finally:
         cap.release();writer.release()
+    release_runtime()
     with (out/'encode-annotated.log').open('w') as log:
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(out/'annotated-intermediate.mp4'),
-            '-an','-c:v','libx264','-crf','20','-preset','fast','-movflags','+faststart',str(out/'annotated.mp4')],
+            '-an','-c:v','libx264','-crf','20','-preset','fast','-movflags','+faststart',*ffmpeg_threads(),str(out/'annotated.mp4')],
             stdout=subprocess.DEVNULL,stderr=log,check=True,timeout=120)
     (out/'annotated-intermediate.mp4').unlink()
     # Predictions remain predictions; exporting does not create human evidence.
@@ -233,7 +235,8 @@ def process_damage_video(video, out, source, max_seconds=15, sample_fps=2):
             localizer_sha256=localizer_manifest['sha256'],severity_sha256=severity['sha256'] if severity else None,
             localizer_version=localizer_manifest.get('version'),severity_version=severity.get('version') if severity else None,
             source_hashes={p:sha(ROOT/p) for p in ('src/damage_video.py','src/damage_detection.py','src/damage_severity.py','src/number_plates.py')},
-            tracker='ByteTrack',inference_device='cpu',accuracy_validated_on_video=False,
+            tracker='ByteTrack',inference_device='cpu',inference_backend=runtime_info(),
+            exported_vehicle_model=getattr(detector,'record',None),accuracy_validated_on_video=False,
             localizer_test=localizer_manifest.get('operating_point_evaluation'),
             severity_test=severity.get('held_out_evaluation') if severity else None),
         limitations=['Low-quality damage localizer: false positives and missed defects remain',

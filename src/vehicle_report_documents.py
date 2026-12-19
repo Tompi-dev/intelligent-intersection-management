@@ -122,6 +122,10 @@ def _pdf_fonts():
     folder=Path('/System/Library/Fonts/Supplemental')
     normal,bold=folder/'Times New Roman.ttf',folder/'Times New Roman Bold.ttf'
     if not normal.is_file():
+        for folder in (Path('/usr/share/fonts/truetype/liberation2'),Path('/usr/share/fonts/truetype/liberation')):
+            if (folder/'LiberationSerif-Regular.ttf').is_file():
+                normal,bold=folder/'LiberationSerif-Regular.ttf',folder/'LiberationSerif-Bold.ttf';break
+    if not normal.is_file():
         import matplotlib
         folder=Path(matplotlib.get_data_path())/'fonts/ttf'
         normal,bold=folder/'DejaVuSerif.ttf',folder/'DejaVuSerif-Bold.ttf'

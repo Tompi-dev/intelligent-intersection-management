@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit, parse_qs, unquote
 from src.vision import ROOT, fetch_source, load_profile, process, write_json
 from src.hosted_runtime import enabled as hosted, limits as hosting_limits, public_origin, request_root, ensure_storage
+from src.inference_backend import release_runtime,runtime_info,video_capture
 
 RUNS = ROOT / 'artifacts/vision'
 WEB = ROOT / 'vision-web'
@@ -32,7 +33,8 @@ SOURCE_FILES = ['src/vision.py','src/controller.py','src/traffic_analysis.py','s
                 'src/damage_detection.py','src/damage_data.py','src/damage_evaluation.py','prepare_damage_dataset.py',
                 'train_damage.py','evaluate_damage.py','install_damage.py','labelstudio_damage.py',
                 'src/damage_video.py','src/damage_severity.py','prepare_severity.py','train_severity.py',
-                'src/damage_reporting.py','src/vehicle_report_documents.py','src/number_plates.py']
+                'src/damage_reporting.py','src/vehicle_report_documents.py','src/number_plates.py',
+                'src/onnx_yolo.py','src/inference_backend.py','export_hosted_onnx.py']
 
 
 def damage_dataset():
@@ -56,7 +58,7 @@ def uploads(runs=None):
 def inspect_upload(folder, filename):
     """Decode the input before making it available to the inference worker."""
     import cv2
-    cap = cv2.VideoCapture(str(folder / 'input.video'))
+    cap = video_capture(folder / 'input.video')
     try:
         ok, frame = cap.read()
         if not ok or frame is None:
@@ -88,7 +90,7 @@ def benchmark_job(run,runs=None):
     except Exception as exc:
         write_json(status, dict(state='error', message='Benchmark failed: ' + str(exc)))
     finally:
-        LOCK.release()
+        release_runtime();LOCK.release()
 
 
 def connected_control(run, allow_partial,runs=None):
@@ -117,7 +119,7 @@ def control_job(run, allow_partial,runs=None):
     except Exception:
         pass  # Detail is retained in control-status and the immutable experiment log.
     finally:
-        LOCK.release()
+        release_runtime();LOCK.release()
 
 
 def job(run, payload,runs=None):
@@ -140,6 +142,7 @@ def job(run, payload,runs=None):
         process(video, profile_path, out, source, sample_fps=5 if payload.get('upload') or payload.get('source')=='aerial' else 10,
                 device='cpu', max_seconds=payload.get('max_seconds') or source.get('default_max_seconds'))
         analysis_finished = True
+        release_runtime()
         if payload.get('run_control'):
             write_json(out/'status.json', dict(state='processing', progress=1, message='YOLO11 finished. Running connected SUMO-RL experiment…'))
             connected_control(run, payload.get('assume_unobserved_zero') is True,RUNS)
@@ -150,7 +153,7 @@ def job(run, payload,runs=None):
             message=('Video complete; control experiment failed: ' if analysis_finished else '')+str(exc),
             progress=1 if analysis_finished else 0))
     finally:
-        LOCK.release()
+        release_runtime();LOCK.release()
 
 
 def damage_video_job(run, payload,runs=None):
@@ -171,7 +174,7 @@ def damage_video_job(run, payload,runs=None):
         out.mkdir(parents=True,exist_ok=True)
         write_json(out/'status.json',dict(state='error',progress=0,message=str(exc)))
     finally:
-        LOCK.release()
+        release_runtime();LOCK.release()
 
 
 def damage_report_job(run,name,payload,runs=None):
@@ -186,7 +189,7 @@ def damage_report_job(run,name,payload,runs=None):
         out.mkdir(parents=True,exist_ok=True)
         write_json(out/'status.json',dict(state='error',progress=0,message=str(exc)))
     finally:
-        REPORT_PENDING.discard((run,name));LOCK.release()
+        REPORT_PENDING.discard((run,name));release_runtime();LOCK.release()
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -204,14 +207,18 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         try:
-            if url.path=='/api/health':RUNS=select_runs()
+            if url.path in {'/api/health','/source-code.zip'}:RUNS=select_runs()
             else:RUNS=request_root(self,select_runs())
         except OSError as exc:
             self.json(503,{'error':str(exc)});return
         except ValueError as exc:
             self.json(500,{'error':str(exc)});return
         if url.path == '/api/health':
-            self.json(200, dict(app='intersection-vision-studio', version=8, busy=LOCK.locked(),hosting=hosting_limits()))
+            self.json(200, dict(app='intersection-vision-studio', version=9, busy=LOCK.locked(),hosting=hosting_limits()))
+        elif url.path == '/source-code.zip':
+            path=ROOT/'deployment/source-code.zip'
+            if path.is_file():self.send_file(path)
+            else:self.send_error(404)
         elif url.path == '/api/damage/report-options':
             from src.damage_reporting import rules
             self.json(200,rules())
@@ -252,6 +259,8 @@ class Handler(SimpleHTTPRequestHandler):
             damage=json.loads(damage_manifest.read_text()) if damage_manifest.is_file() else None
             self.json(200,dict(python=platform.python_version(),platform=platform.system(),architecture=platform.machine(),
                 logical_cpus=os.cpu_count(),inference_device='cpu',scripts=SOURCE_FILES,
+                inference_backend=runtime_info(),
+                allocated_cpus=os.environ.get('RENDER_CPU_COUNT'),
                 inspection={task:dict(**spec,installed=(ROOT/'models/inspection'/task/'model.json').is_file()) for task,spec in TASKS.items()},
                 damage=damage,
                 gpu_server_configured=False))
@@ -396,21 +405,21 @@ class Handler(SimpleHTTPRequestHandler):
                     name='damage-'+uuid.uuid4().hex
                     result=save_assessment(frame,RUNS/name,source=dict(kind='local_photo',sha256=hashlib.sha256(raw).hexdigest()))
                     self.json(201,dict(folder=name,**result))
-                finally:LOCK.release()
+                finally:release_runtime();LOCK.release()
                 return
             if urlsplit(self.path).path == '/api/upload':
                 if not 0 < length <= hosting_limits()['max_upload_mb']*1024**2:
                     self.json(413, {'error': f"Choose a video up to {hosting_limits()['max_upload_mb']} MB"}); return
-                if LOCK.locked():
-                    self.json(409, {'error': 'Wait for the current analysis to finish'}); return
                 filename = parse_qs(urlsplit(self.path).query).get('filename', ['video'])[0]
                 filename = filename.replace('\\', '/').split('/')[-1][:200]
                 if Path(filename).suffix.lower() not in {'.mp4', '.mov', '.m4v', '.webm', '.avi', '.mkv'}:
                     raise ValueError('Choose an MP4, MOV, M4V, WebM, AVI or MKV video')
                 ensure_storage(RUNS,length)
+                if not LOCK.acquire(blocking=False):
+                    self.json(409, {'error': 'Wait for the current upload or analysis to finish'}); return
                 folder = uploads(RUNS) / ('upload-' + uuid.uuid4().hex)
-                folder.mkdir(parents=True)
                 try:
+                    folder.mkdir(parents=True)
                     with (folder / 'input.video').open('wb') as f:
                         remaining = length
                         while remaining:
@@ -422,6 +431,7 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     shutil.rmtree(folder, ignore_errors=True)
                     raise
+                finally:LOCK.release()
                 self.json(201, metadata); return
             if not 0 < length < 100_000 or self.headers.get_content_type() != 'application/json':
                 raise ValueError('A small JSON request is required')
@@ -492,7 +502,7 @@ class Handler(SimpleHTTPRequestHandler):
                     name='damage-'+uuid.uuid4().hex
                     result=save_assessment(frame,RUNS/name,source=source)
                     self.json(201,dict(folder=name,**result))
-                finally:LOCK.release()
+                finally:release_runtime();LOCK.release()
                 return
             if urlsplit(self.path).path == '/api/inspect':
                 run=payload.get('run','')
@@ -505,7 +515,7 @@ class Handler(SimpleHTTPRequestHandler):
                     name='inspection-'+uuid.uuid4().hex
                     result=inspect_frame(RUNS/run/'video.mp4',payload.get('time_s'),payload.get('regions',{}),RUNS/run/name)
                     self.json(200,dict(folder=name,**result))
-                finally:LOCK.release()
+                finally:release_runtime();LOCK.release()
                 return
             if urlsplit(self.path).path == '/api/control':
                 run=payload.get('run','')

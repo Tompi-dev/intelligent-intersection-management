@@ -1,0 +1,11 @@
+# Runtime only: the same exported YOLO11 models, without importing Torch.
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+onnxruntime==1.32.0
+lap==0.5.14
+python-docx==1.2.0
+reportlab==4.4.10
+fast-alpr[onnx]==0.4.0
+fast-plate-ocr==1.1.0
+open-image-models==0.6.0

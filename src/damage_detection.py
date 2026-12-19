@@ -15,7 +15,8 @@ def damage_model(weights, sha256):
     """Reuse an immutable detector during video inference, keyed by its hash."""
     if hashlib.sha256(Path(weights).read_bytes()).hexdigest() != sha256:
         raise ValueError('Damage weights changed after activation')
-    from ultralytics import YOLO
+    from src.inference_backend import yolo_class
+    YOLO=yolo_class()
     return YOLO(str(weights))
 
 
@@ -95,7 +96,8 @@ def read_video_frame(video, time_s):
     import cv2
     if isinstance(time_s, bool) or not isinstance(time_s, (int, float)) or not math.isfinite(time_s) or time_s < 0:
         raise ValueError('Invalid video frame time')
-    cap = cv2.VideoCapture(str(video))
+    from src.inference_backend import video_capture
+    cap = video_capture(video)
     try:
         cap.set(cv2.CAP_PROP_POS_MSEC, time_s * 1000)
         ok, frame = cap.read()

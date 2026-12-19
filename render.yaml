@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: intersection-vision-studio
+    runtime: docker
+    plan: free
+    branch: codex/render-free-vision
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: IIM_HOSTED
+        value: "1"
+      - key: IIM_INFERENCE_BACKEND
+        value: onnx
+      - key: IIM_FREE_HOST
+        value: "1"
+      - key: PORT
+        value: "10000"

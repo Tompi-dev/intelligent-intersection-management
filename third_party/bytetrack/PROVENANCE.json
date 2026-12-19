@@ -1,0 +1,28 @@
+{
+  "upstream": "https://github.com/ultralytics/ultralytics",
+  "installed_version": "8.4.222",
+  "license": "AGPL-3.0",
+  "files": {
+    "byte_tracker.py": {
+      "upstream_sha256": "7d4a16b926e43c2c9c5a65e250839c6c3eb0c2c81c82f7febb3cbc995dc7d32d",
+      "adapted_sha256": "d71fe485b56c7261efc2bffe24ed060f48eeca446e13497724facad86f0cba4b"
+    },
+    "basetrack.py": {
+      "upstream_sha256": "9ef094b9a54ff2f52c9118b5bd1a2f84ba331aa557277f54186de11728c2f7e8",
+      "adapted_sha256": "9ef094b9a54ff2f52c9118b5bd1a2f84ba331aa557277f54186de11728c2f7e8"
+    },
+    "utils/stracks.py": {
+      "upstream_sha256": "f34024d09c3d35f985545aa6287e8a8bf1d54062c4b54aacaba0f8dad05cfbbd",
+      "adapted_sha256": "f34024d09c3d35f985545aa6287e8a8bf1d54062c4b54aacaba0f8dad05cfbbd"
+    },
+    "utils/matching.py": {
+      "upstream_sha256": "b253e58d9967d993b5cd9f634a86749d4868a0056adeb2c86177442ea29678a1",
+      "adapted_sha256": "2cdfbe57f42e6de9040596b0c1181795cd57964ed038e7006782dfa49d083593"
+    },
+    "utils/kalman_filter.py": {
+      "upstream_sha256": "162c612980d35c34de2acbcc44983f9a253c8da9496577f21c283e6778d00409",
+      "adapted_sha256": "162c612980d35c34de2acbcc44983f9a253c8da9496577f21c283e6778d00409"
+    }
+  },
+  "adaptation": "Replace package-global Torch imports with logging and equivalent NumPy geometry; preserve ByteTrack association and Kalman logic."
+}
