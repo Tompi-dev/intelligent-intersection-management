@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<connections>
+  <connection from="inE" to="outW" fromLane="0" toLane="0" />
+  <connection from="inN" to="outS" fromLane="0" toLane="0" />
+  <connection from="inS" to="outN" fromLane="0" toLane="0" />
+  <connection from="inW" to="outE" fromLane="0" toLane="0" />
+</connections>

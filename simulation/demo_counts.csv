@@ -1,0 +1,13 @@
+start_s,end_s,arm,count,source
+0,180,N,25,synthetic
+0,180,S,23,synthetic
+0,180,E,25,synthetic
+0,180,W,24,synthetic
+180,360,N,55,synthetic
+180,360,S,50,synthetic
+180,360,E,10,synthetic
+180,360,W,8,synthetic
+360,540,N,8,synthetic
+360,540,S,12,synthetic
+360,540,E,50,synthetic
+360,540,W,55,synthetic

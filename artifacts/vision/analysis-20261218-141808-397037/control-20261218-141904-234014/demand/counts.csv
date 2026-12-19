@@ -1,0 +1,17 @@
+start_s,end_s,arm,count,source
+0.0,5.0,N,5,YOLO11 finite-line events; unvalidated video estimates
+0.0,5.0,S,4,YOLO11 finite-line events; unvalidated video estimates
+0.0,5.0,E,0,YOLO11 finite-line events; unvalidated video estimates
+0.0,5.0,W,1,YOLO11 finite-line events; unvalidated video estimates
+5.0,10.0,N,2,YOLO11 finite-line events; unvalidated video estimates
+5.0,10.0,S,2,YOLO11 finite-line events; unvalidated video estimates
+5.0,10.0,E,0,YOLO11 finite-line events; unvalidated video estimates
+5.0,10.0,W,0,YOLO11 finite-line events; unvalidated video estimates
+10.0,15.0,N,3,YOLO11 finite-line events; unvalidated video estimates
+10.0,15.0,S,2,YOLO11 finite-line events; unvalidated video estimates
+10.0,15.0,E,0,YOLO11 finite-line events; unvalidated video estimates
+10.0,15.0,W,0,YOLO11 finite-line events; unvalidated video estimates
+15.0,18.0,N,0,YOLO11 finite-line events; unvalidated video estimates
+15.0,18.0,S,0,YOLO11 finite-line events; unvalidated video estimates
+15.0,18.0,E,1,YOLO11 finite-line events; unvalidated video estimates
+15.0,18.0,W,0,YOLO11 finite-line events; unvalidated video estimates

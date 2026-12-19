@@ -1,0 +1,40 @@
+{
+  "policy": "actuated",
+  "seed": 2,
+  "cohort_vehicles": 20,
+  "arrived": 20,
+  "unfinished": 0,
+  "not_inserted": 0,
+  "mean_cohort_wait_s": 2.95,
+  "mean_completed_travel_s": 64.65,
+  "mean_queue_vehicles": 0.0,
+  "max_queue_vehicles": 0,
+  "phase_changes": 5,
+  "transition_violations": 0,
+  "observed_until_s": 88.0,
+  "waiting_definition": "speed < 0.1 m/s counted per 1 s step + origin insertion delay; all cohort vehicles, censored at drain cap",
+  "sensor_mode": "SUMO ideal queues",
+  "geometry_evidence": "synthetic",
+  "demand_evidence": "field",
+  "sumo_version": [
+    22,
+    "SUMO 1.28.0"
+  ],
+  "routes_sha256": "22291b6f1ca52f574dbd5c02f9f163a714b0a59806410336d5f10ad9db87b13f",
+  "webster": {
+    "greens_s": [
+      45,
+      10
+    ],
+    "cycle_s": 65,
+    "raw_cycle_s": null,
+    "critical_ratios": [
+      1.1111111111111112,
+      0.1111111111111111
+    ],
+    "saturation_ratio": 1.2222222222222223,
+    "oversaturated": true,
+    "lost_time_assumption_s": 10,
+    "calibration_source": "entire supplied demand; descriptive replay, not held-out effectiveness"
+  }
+}

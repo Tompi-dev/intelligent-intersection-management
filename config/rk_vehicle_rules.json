@@ -1,0 +1,126 @@
+{
+  "reviewed_at": "2026-12-19",
+  "jurisdiction": "Republic of Kazakhstan",
+  "purpose": "Preliminary inspection support, not automated enforcement",
+  "demo_source_ids": [
+    "wrecked-street",
+    "roadside-collision"
+  ],
+  "sources": {
+    "pdd_other": {
+      "title": "ПДД РК, пункт 11: прочие неисправности в пути",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z141"
+    },
+    "pdd_stop": {
+      "title": "ПДД РК, пункт 12, подпункт 9: запрет управления при перечисленных условиях",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z151"
+    },
+    "pdd_emergency": {
+      "title": "ПДД РК, пункты 44–45: аварийная сигнализация и знак",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z238"
+    },
+    "lights": {
+      "title": "Перечень неисправностей, пункты 13–14: внешние световые приборы",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z1019"
+    },
+    "tyres": {
+      "title": "Перечень неисправностей, пункт 20: повреждения шин",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z1029"
+    },
+    "windscreen": {
+      "title": "Перечень неисправностей, пункт 34: трещина в зоне очистки со стороны водителя",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z1047"
+    },
+    "locks": {
+      "title": "Перечень неисправностей, пункт 35: предусмотренные конструкцией замки дверей",
+      "url": "https://old.adilet.zan.kz/rus/docs/V2300033003#z1048"
+    },
+    "koap_590_5": {
+      "title": "КоАП РК, статья 590, часть 5: предусмотрено 5 МРП при установлении состава",
+      "url": "https://old.adilet.zan.kz/rus/docs/K1400000235#z1945"
+    },
+    "koap_590_6": {
+      "title": "КоАП РК, статья 590, часть 6: предусмотрено 15 МРП при установлении состава",
+      "url": "https://old.adilet.zan.kz/rus/docs/K1400000235#z1946"
+    },
+    "gov_penalties": {
+      "title": "Государственный справочник: ответственность по статье 590",
+      "url": "https://www.gov.kz/article/694?lang=ru"
+    }
+  },
+  "defects": {
+    "brakes_inoperative": {
+      "title": "Очной проверкой установлена недействующая рабочая тормозная система",
+      "motion_prohibited": true,
+      "sources": [
+        "pdd_stop",
+        "koap_590_6"
+      ],
+      "reference_mrp": 15
+    },
+    "steering_inoperative": {
+      "title": "Очной проверкой установлено недействующее рулевое управление",
+      "motion_prohibited": true,
+      "sources": [
+        "pdd_stop",
+        "koap_590_6"
+      ],
+      "reference_mrp": 15
+    },
+    "required_lights_failure": {
+      "title": "Не горят фары/задние габариты: темно без искусственного освещения либо недостаточная видимость",
+      "motion_prohibited": true,
+      "sources": [
+        "pdd_stop",
+        "lights",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    },
+    "wipers_failed_in_precipitation": {
+      "title": "Неисправны стеклоочистители ветрового стекла во время дождя или снегопада",
+      "motion_prohibited": true,
+      "sources": [
+        "pdd_stop",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    },
+    "tyre_cord_or_separation": {
+      "title": "У шины повреждение с обнажением корда либо расслоение/отслоение протектора или боковины",
+      "motion_prohibited": false,
+      "sources": [
+        "tyres",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    },
+    "driver_wiper_zone_crack": {
+      "title": "Подтверждена трещина ветрового стекла в зоне очистки половины со стороны водителя",
+      "motion_prohibited": false,
+      "sources": [
+        "windscreen",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    },
+    "door_lock_failure": {
+      "title": "Не работает предусмотренный конструкцией замок двери кузова/кабины",
+      "motion_prohibited": false,
+      "sources": [
+        "locks",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    },
+    "lamp_diffuser_missing": {
+      "title": "На предусмотренном световом приборе отсутствует рассеиватель или установлен несоответствующий тип",
+      "motion_prohibited": false,
+      "sources": [
+        "lights",
+        "koap_590_5"
+      ],
+      "reference_mrp": 5
+    }
+  }
+}

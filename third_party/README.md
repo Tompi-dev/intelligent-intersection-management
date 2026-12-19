@@ -1,0 +1,8 @@
+# Upstream tools and attribution
+
+- **SUMO-RL 1.4.5**, Lucas N. Alegre and contributors: https://github.com/LucasAlegre/sumo-rl — MIT. Installed from PyPI, not vendored or monkeypatched. Used as the actual environment inside `GuardedSumoEnv`; TraCI lifecycle, each simulation step, observations and queue reward go through its APIs. Our wrapper uses fixed_ts mode to prevent upstream phase rewriting; the IIM controller still changes actual lamps adaptively. The package's default signal switching is NOT used because it omits our all-red guard.
+- **Video-to-SUMO-RL**, Alexander Ryzhanskiy (2026): https://github.com/alexryzhanskiy/video-to-sumo-rl — MIT. `src/video_demand.py` adapts the interval/movement grouping and edgeRelation export architecture from `aggregate.py` and `to_routesampler.py`. It replaces the original intersection/camera mappings with our N/S/E/W labels, retains exact event timestamps and validates coverage/demand. Untouched snapshots, upstream MIT notice and exact revision/hashes are in `video_to_sumo_rl/`. These standalone snapshots are not executed. The adaptation does not import RESCO or the upstream training/results/datasets.
+- **Eclipse SUMO**, eclipse-sumo/traci/sumolib 1.28.0: https://github.com/eclipse-sumo/sumo — retain the upstream licenses for installed components.
+- **Ultralytics YOLO11**, existing model dependency: https://github.com/ultralytics/ultralytics — AGPL-3.0 / Enterprise; code/model and video licenses are separate.
+
+New bridge, guards, HTTP jobs and UI integration are IIM project changes. Upstream work and results must be cited separately from our own experiments. No upstream performance claims are copied into IIM evaluation.

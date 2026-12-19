@@ -1,0 +1,11 @@
+# YOLO11 + ByteTrack. SUMO dependencies remain in requirements-sumo.txt.
+ultralytics==8.4.222
+lap==0.5.14
+
+# Local per-vehicle Word/PDF reports and automatic number-plate recognition.
+python-docx==1.2.0
+reportlab==4.4.10
+fast-alpr[onnx]==0.4.0
+fast-plate-ocr==1.1.0
+open-image-models==0.6.0
+onnxruntime==1.32.0

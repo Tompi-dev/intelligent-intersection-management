@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/alexryzhanskiy/video-to-sumo-rl",
+  "commit": "d9c28dbea3d86ce255d1bbd96bc0fa121a6fa3c5",
+  "license": "MIT",
+  "use": "Adapted grouping and interval/edgeRelation export in src/video_demand.py; snapshots retained for attribution, not executed",
+  "files": {
+    "LICENSE": "f410b2bb0a67d0120e8b1120bae7f79ed28e590c60c290464403aa3ffa033386",
+    "aggregate.upstream.py": "3e20e4e207f6aa8b8d52b5cb1d3ede33bc019ab2e5e1d378d14a5e00857ad6bf",
+    "to_routesampler.upstream.py": "626baabbf3cb0422d865cb4ce4e90179a7386ba3344a7f35f16cfe3a5cf090c0"
+  }
+}

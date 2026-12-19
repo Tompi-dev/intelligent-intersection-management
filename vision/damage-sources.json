@@ -1,0 +1,26 @@
+{
+  "wrecked-street": {
+    "title": "Damaged car on an urban street",
+    "author": "CityXcape / Pexels",
+    "page": "https://www.pexels.com/video/a-wrecked-car-on-the-street-3974558/",
+    "download_url": "https://www.pexels.com/download/video/3974558/",
+    "filename": "pexels-3974558.mp4",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/",
+    "scene": "Parked damaged vehicle; camera movement. Not a damaged car driving past.",
+    "ground_truth": "No independent video damage annotations; demo only, not an accuracy benchmark",
+    "sha256": "399dfc2236e0199989d453faf2c9b1e06aa7269821187da4efe517cade640d05"
+  },
+  "roadside-collision": {
+    "title": "Passing a roadside collision \u00b7 limited-detail check",
+    "author": "Noah Wulf / Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Las_Vegas_Boulevard_4_Car_Accident.webm",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Las_Vegas_Boulevard_4_Car_Accident.webm",
+    "filename": "vegas-roadside-collision.webm",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "scene": "Moving camera passes stationary collision vehicles. Backlit, limited detail; the damaged vehicles are not driving.",
+    "ground_truth": "No expert video damage labels. Demonstrates abstention on insufficient detail; not an accuracy benchmark.",
+    "sha256": "4e1e45a81c96b0ef8db8c8b94236c822765ff09bbd08d117ab3e4ea3797b5761"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Montréal · camera-relative E/W study",
+  "source_id": "montreal",
+  "orientation_note": "E and W are logical movement labels for this camera. Geographic orientation and inbound arrival boundaries have not been surveyed.",
+  "observed_arms": ["E", "W"],
+  "zones": [
+    {"arm":"E","polygon":[[0.77,0.43],[1,0.43],[1,0.71],[0.77,0.65]]},
+    {"arm":"W","polygon":[[0,0.48],[0.22,0.48],[0.24,0.64],[0,0.66]]}
+  ],
+  "gates": [
+    {"name":"Cross-section A","a":[0.55,0.47],"b":[0.55,0.96],"positive_arm":"E","negative_arm":"W"}
+  ],
+  "stationary_norm_s":0.015,
+  "stationary_dwell_s":1.5,
+  "line_deadband":0.008,
+  "bin_s":10,
+  "camera_warning":"Street-level camera: occlusion, perspective and possible camera motion affect counts. Stopped vehicles in polygons are a pixel-motion proxy, not a validated physical queue."
+}

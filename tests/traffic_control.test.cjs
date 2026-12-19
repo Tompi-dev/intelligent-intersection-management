@@ -1,0 +1,13 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { trafficControlState } = require('../vision-web/traffic-control.js');
+const frame=(time_s,stage,group,reason='hold',queues={N:0,S:1,E:1,W:4},mode='ADAPTIVE')=>({time_s,queues,decision:{stage,group,reason,mode}});
+const frames=[frame(0,'GREEN','NS','minimum_green'),frame(9.8,'GREEN','NS'),frame(10,'YELLOW','NS','higher_opposing_queue'),frame(12.8,'YELLOW','NS'),frame(13,'ALL_RED',null,'yellow_complete'),frame(14.8,'ALL_RED',null),frame(15,'GREEN','EW','all_red_complete')];
+test('NS green never gives EW green',()=>assert.deepEqual(trafficControlState(frames,0).colours,{NS:'green',EW:'red'}));
+test('yellow holds the opposing group red',()=>assert.deepEqual(trafficControlState(frames,2).colours,{NS:'yellow',EW:'red'}));
+test('all-red lights both directions red',()=>assert.deepEqual(trafficControlState(frames,4).colours,{NS:'red',EW:'red'}));
+test('EW green holds NS red',()=>assert.deepEqual(trafficControlState(frames,6).colours,{NS:'red',EW:'green'}));
+test('queue totals use recorded measurements',()=>{const s=trafficControlState(frames,2);assert.equal(s.ns,1);assert.equal(s.ew,5);});
+test('clearance countdown uses the actual recorded stage boundary',()=>assert.equal(trafficControlState(frames,3).timing,'0.2 s until all-red'));
+test('unknown coverage remains unknown in fallback',()=>{const s=trafficControlState([frame(0,'GREEN','NS','missing_observation',{N:null,S:1,E:2,W:3},'FIXED_FALLBACK')],0);assert.equal(s.ns,null);assert.match(s.mode,/fallback/);});
+test('empty recording produces no invented state',()=>assert.equal(trafficControlState([],0),null));

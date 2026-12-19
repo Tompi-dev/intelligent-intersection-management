@@ -1,0 +1,70 @@
+{
+  "source": {
+    "title": "SYNTHETIC unit/integration fixture; not real video",
+    "synthetic": true
+  },
+  "duration_s": 18,
+  "profile": {
+    "observed_arms": [
+      "N",
+      "S",
+      "E",
+      "W"
+    ],
+    "gates": [
+      {
+        "name": "test boundary"
+      }
+    ],
+    "bin_s": 5
+  },
+  "manifest": {
+    "video_sha256": "synthetic-fixture-not-a-video",
+    "unknown_arms": [],
+    "incomplete_coverage_arms": []
+  },
+  "events": [
+    {
+      "time_s": 1,
+      "arm": "N",
+      "track_id": 0,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    },
+    {
+      "time_s": 2,
+      "arm": "S",
+      "track_id": 1,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    },
+    {
+      "time_s": 3,
+      "arm": "E",
+      "track_id": 2,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    },
+    {
+      "time_s": 4,
+      "arm": "W",
+      "track_id": 3,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    },
+    {
+      "time_s": 7,
+      "arm": "N",
+      "track_id": 4,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    },
+    {
+      "time_s": 10,
+      "arm": "E",
+      "track_id": 5,
+      "gate": "test boundary",
+      "vehicle_class": "car"
+    }
+  ]
+}

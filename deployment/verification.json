@@ -1,0 +1,35 @@
+{
+  "checked_on": "2026-12-19",
+  "platform": "macOS CPU, packaged backend in hosted mode on loopback",
+  "publicly_deployed": false,
+  "railway_blocker": "Your trial has expired. Please select a plan to continue using Railway.",
+  "docker_linux_build_verified": false,
+  "python_regression_tests": 139,
+  "javascript_signal_tests": 8,
+  "damage_pipeline": {
+    "input": "Public licensed demo, uploaded through HTTP",
+    "clip_seconds": 2,
+    "processed_frames": 4,
+    "tracks": 1,
+    "candidate_damage_tracks": 1,
+    "predicted_severity": {"medium": 1},
+    "independent_ground_truth": false,
+    "ocr_pipeline_executed": true,
+    "exports_downloaded": ["summary.pdf", "summary.docx", "summary.csv", "vehicle-reports.zip"],
+    "another_visitor_denied_upload_result_and_report_access": true
+  },
+  "traffic_pipeline": {
+    "input": "Public aerial demo uploaded through HTTP",
+    "clip_seconds": 2,
+    "processed_frames": 10,
+    "automatic_model_selection": "YOLO11n-OBB DOTAv1-pretrained",
+    "tracks": 39,
+    "directional_calibration_in_this_detection_only_check": false,
+    "control_check": "Separate packaged calibrated public run; video events replayed in synthetic geometry",
+    "policies": ["webster", "actuated", "longest_queue", "smoothed_hysteresis"],
+    "seeds": [1, 2, 3],
+    "completed_simulations": 12,
+    "paired_route_hashes_identical": true,
+    "reinforcement_learning_training": false
+  }
+}

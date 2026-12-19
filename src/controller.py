@@ -44,6 +44,9 @@ class Controller:
         self.last_now = -1.0
         self.last_observed = -1.0
 
+    def demand(self, queues, observed):
+        return queues['N'] + queues['S'], queues['E'] + queues['W']
+
     def tick(self, now, observation):
         """Advance at most one stage; elapsed calls never skip physical clearance."""
         now = finite(now, 'time_s')
@@ -67,6 +70,7 @@ class Controller:
                 mode, reason = 'ADAPTIVE', 'hold'
             else:
                 reason = 'stale_observation'
+        demand = self.demand(queues, observed) if mode == 'ADAPTIVE' else None
         # Commit input state only after the complete observation validates.
         self.last_now = now
         if observed is not None:
@@ -97,7 +101,7 @@ class Controller:
                 switch = elapsed >= t.fixed_green
                 reason = 'fallback_cycle' if switch else reason
             else:
-                ns, ew = queues['N'] + queues['S'], queues['E'] + queues['W']
+                ns, ew = demand
                 current, other = (ns, ew) if self.group == 'NS' else (ew, ns)
                 switch = other > current + t.hysteresis
                 reason = 'higher_opposing_queue' if switch else 'hold'
@@ -106,6 +110,33 @@ class Controller:
         return {'time_s': now, 'stage': self.stage,
                 'group': None if self.stage == 'ALL_RED' else self.group,
                 'mode': mode, 'observation_age_s': age, 'reason': reason}
+
+class SmoothedController(Controller):
+    """H2: time-based EWMA + existing hysteresis, with identical phase guards.
+
+    Repeated timestamps do not add filter weight. A fresh sample after an
+    observation gap resets the filter instead of reviving old demand.
+    """
+    def __init__(self, timing=None, tau=5):
+        super().__init__(timing)
+        self.tau = finite(tau, 'tau')
+        if self.tau <= 0:
+            raise ValueError('tau must be positive')
+        self.filtered = None
+        self.filtered_at = None
+
+    def demand(self, queues, observed):
+        raw = super().demand(queues, observed)
+        if self.filtered_at == observed:
+            return self.filtered
+        dt = observed - self.filtered_at if self.filtered_at is not None else None
+        if dt is None or dt > self.timing.stale_after:
+            self.filtered = raw
+        else:
+            alpha = -math.expm1(-dt / self.tau)
+            self.filtered = tuple(a + alpha * (b-a) for a,b in zip(self.filtered,raw))
+        self.filtered_at = observed
+        return self.filtered
 
 def replay(rows, timing=None):
     if not isinstance(rows, list) or not rows:

@@ -1,0 +1,18 @@
+{
+  "name": "synthetic-four-arm-demo",
+  "geometry_evidence": "synthetic",
+  "geometry_source": "Explicit test fixture, not surveyed or map-derived geometry",
+  "demand_evidence": "synthetic",
+  "demand_source": "demo_counts.csv, invented test counts, not video measurements",
+  "approaches": {"N": [0, 300], "S": [0, -300], "E": [300, 0], "W": [-300, 0]},
+  "speed_m_s": 13.89,
+  "saturation_veh_h_lane": 1800,
+  "warmup_s": 60,
+  "drain_s": 900,
+  "min_green_s": 10,
+  "max_green_s": 45,
+  "yellow_s": 3,
+  "all_red_s": 2,
+  "hysteresis_vehicles": 2,
+  "smoothing_tau_s": 5
+}

@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+  <vType id="type0" length="5" minGap="2.5" accel="2.6" decel="4.5" sigma=".5" />
+  <vType id="type1" length="2.5" minGap="1" accel="2.6" decel="4.5" sigma=".5" />
+  <vType id="type2" length="12" minGap="2.5" accel="2.6" decel="4.5" sigma=".5" />
+  <vType id="type3" length="10" minGap="2.5" accel="2.6" decel="4.5" sigma=".5" />
+  <vType id="type4" length="5" minGap="2.5" accel="2.6" decel="4.5" sigma=".5" />
+  <vType id="type5" length="10" minGap="2.5" accel="2.6" decel="4.5" sigma=".5" />
+  <vehicle id="cv0" type="type4" depart="0.600000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv1" type="type4" depart="0.600000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv2" type="type4" depart="1.000000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv3" type="type4" depart="1.600000" departLane="0" departSpeed="max">
+    <route edges="inW outE" />
+  </vehicle>
+  <vehicle id="cv4" type="type4" depart="2.600000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv5" type="type4" depart="2.800000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv6" type="type4" depart="3.200000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv7" type="type4" depart="4.200000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv8" type="type4" depart="4.400000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv9" type="type4" depart="4.600000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv10" type="type4" depart="6.600000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv11" type="type4" depart="6.800000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv12" type="type4" depart="7.600000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv13" type="type4" depart="8.800000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv14" type="type4" depart="11.800000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv15" type="type4" depart="11.800000" departLane="0" departSpeed="max">
+    <route edges="inS outN" />
+  </vehicle>
+  <vehicle id="cv16" type="type4" depart="13.800000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv17" type="type4" depart="14.200000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv18" type="type4" depart="14.600000" departLane="0" departSpeed="max">
+    <route edges="inN outS" />
+  </vehicle>
+  <vehicle id="cv19" type="type4" depart="16.400000" departLane="0" departSpeed="max">
+    <route edges="inE outW" />
+  </vehicle>
+</routes>

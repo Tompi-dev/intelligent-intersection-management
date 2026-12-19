@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<additional>
+  <tlLogic id="J" type="static" programID="webster" offset="0">
+    <phase duration="45" state="GrGr" />
+    <phase duration="3" state="yryr" />
+    <phase duration="2" state="rrrr" />
+    <phase duration="10" state="rGrG" />
+    <phase duration="3" state="ryry" />
+    <phase duration="2" state="rrrr" />
+  </tlLogic>
+  <tlLogic id="J" type="actuated" programID="actuated" offset="0">
+    <phase duration="100000" state="GrGr" minDur="10" maxDur="45" />
+    <phase duration="3" state="yryr" />
+    <phase duration="2" state="rrrr" />
+    <phase duration="100000" state="rGrG" minDur="10" maxDur="45" />
+    <phase duration="3" state="ryry" />
+    <phase duration="2" state="rrrr" />
+  </tlLogic>
+  <tlLogic id="J" type="static" programID="external" offset="0">
+    <phase duration="100000" state="GrGr" />
+    <phase duration="3" state="yryr" />
+    <phase duration="2" state="rrrr" />
+    <phase duration="100000" state="rGrG" />
+    <phase duration="3" state="ryry" />
+    <phase duration="2" state="rrrr" />
+  </tlLogic>
+</additional>

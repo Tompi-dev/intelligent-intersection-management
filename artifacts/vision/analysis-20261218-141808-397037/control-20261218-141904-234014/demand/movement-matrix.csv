@@ -1,0 +1,9 @@
+interval_start,interval_end,entry,movement,exit,cls,count
+0.0,5.0,N,assumed_through,S,small vehicle,5
+0.0,5.0,S,assumed_through,N,small vehicle,4
+0.0,5.0,W,assumed_through,E,small vehicle,1
+5.0,10.0,N,assumed_through,S,small vehicle,2
+5.0,10.0,S,assumed_through,N,small vehicle,2
+10.0,15.0,N,assumed_through,S,small vehicle,3
+10.0,15.0,S,assumed_through,N,small vehicle,2
+15.0,18.0,E,assumed_through,W,small vehicle,1

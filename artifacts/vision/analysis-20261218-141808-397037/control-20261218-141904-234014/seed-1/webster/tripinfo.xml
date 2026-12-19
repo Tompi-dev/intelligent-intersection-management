@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-18T19:19:06.128987+05:00 by Eclipse SUMO sumo 1.28.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/junction.net.xml"/>
+        <route-files value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/seed-1/webster/routes.rou.xml"/>
+        <additional-files value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/programmes.add.xml"/>
+    </input>
+
+    <output>
+        <fcd-output value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/seed-1/webster/trajectories.xml"/>
+        <tripinfo-output value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/seed-1/webster/tripinfo.xml"/>
+        <tripinfo-output.write-unfinished value="true"/>
+    </output>
+
+    <time>
+        <step-length value="1"/>
+    </time>
+
+    <processing>
+        <time-to-teleport value="-1"/>
+    </processing>
+
+    <report>
+        <error-log value="/Users/tomiris_k/Downloads/files (7)/intelligent-intersection-management/artifacts/vision/analysis-20261218-141808-397037/control-20261218-141904-234014/seed-1/webster/sumo.log"/>
+        <duration-log.disable value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="50790"/>
+    </traci_server>
+
+    <random_number>
+        <seed value="1"/>
+    </random_number>
+
+</sumoConfiguration>
+-->
+
+<tripinfos xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tripinfo_file.xsd">
+    <tripinfo id="cv0" depart="1.00" departLane="inN_0" departPos="5.10" departSpeed="14.11" departDelay="0.40" arrival="46.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="14.10" duration="45.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="2.05" rerouteNo="0" devices="tripinfo_cv0 fcd_cv0" vType="type4" speedFactor="1.02" vaporized=""/>
+    <tripinfo id="cv1" depart="1.00" departLane="inS_0" departPos="5.10" departSpeed="13.10" departDelay="0.40" arrival="49.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="12.60" duration="48.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="2.07" rerouteNo="0" devices="tripinfo_cv1 fcd_cv1" vType="type4" speedFactor="0.94" vaporized=""/>
+    <tripinfo id="cv2" depart="2.00" departLane="inS_0" departPos="5.10" departSpeed="10.50" departDelay="1.00" arrival="52.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="12.31" duration="50.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="2.82" rerouteNo="0" devices="tripinfo_cv2 fcd_cv2" vType="type4" speedFactor="0.92" vaporized=""/>
+    <tripinfo id="cv5" depart="3.00" departLane="inS_0" departPos="5.10" departSpeed="5.98" departDelay="0.20" arrival="54.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="13.18" duration="51.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="6.60" rerouteNo="0" devices="tripinfo_cv5 fcd_cv5" vType="type4" speedFactor="0.98" vaporized=""/>
+    <tripinfo id="cv4" depart="3.00" departLane="inN_0" departPos="5.10" departSpeed="12.24" departDelay="0.40" arrival="55.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="11.04" duration="52.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="2.94" rerouteNo="0" devices="tripinfo_cv4 fcd_cv4" vType="type4" speedFactor="0.88" vaporized=""/>
+    <tripinfo id="cv8" depart="5.00" departLane="inS_0" departPos="5.10" departSpeed="4.64" departDelay="0.60" arrival="55.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="14.84" duration="50.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="13.91" rerouteNo="0" devices="tripinfo_cv8 fcd_cv8" vType="type4" speedFactor="1.20" vaporized=""/>
+    <tripinfo id="cv6" depart="4.00" departLane="inN_0" departPos="5.10" departSpeed="9.47" departDelay="0.80" arrival="57.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="13.64" duration="53.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="9.93" rerouteNo="0" devices="tripinfo_cv6 fcd_cv6" vType="type4" speedFactor="1.01" vaporized=""/>
+    <tripinfo id="cv12" depart="8.00" departLane="inS_0" departPos="5.10" departSpeed="9.22" departDelay="0.40" arrival="57.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="13.70" duration="49.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="6.61" rerouteNo="0" devices="tripinfo_cv12 fcd_cv12" vType="type4" speedFactor="1.03" vaporized=""/>
+    <tripinfo id="cv7" depart="5.00" departLane="inN_0" departPos="5.10" departSpeed="5.87" departDelay="0.80" arrival="58.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="11.99" duration="53.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="6.65" rerouteNo="0" devices="tripinfo_cv7 fcd_cv7" vType="type4" speedFactor="0.92" vaporized=""/>
+    <tripinfo id="cv9" depart="7.00" departLane="inN_0" departPos="5.10" departSpeed="5.95" departDelay="2.40" arrival="62.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="11.38" duration="55.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="4.32" rerouteNo="0" devices="tripinfo_cv9 fcd_cv9" vType="type4" speedFactor="0.86" vaporized=""/>
+    <tripinfo id="cv10" depart="9.00" departLane="inN_0" departPos="5.10" departSpeed="5.49" departDelay="2.40" arrival="63.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="12.85" duration="54.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="12.79" rerouteNo="0" devices="tripinfo_cv10 fcd_cv10" vType="type4" speedFactor="1.04" vaporized=""/>
+    <tripinfo id="cv11" depart="11.00" departLane="inN_0" departPos="5.10" departSpeed="3.53" departDelay="4.20" arrival="65.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="12.71" duration="54.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="8.67" rerouteNo="0" devices="tripinfo_cv11 fcd_cv11" vType="type4" speedFactor="0.95" vaporized=""/>
+    <tripinfo id="cv16" depart="14.00" departLane="inN_0" departPos="5.10" departSpeed="8.08" departDelay="0.20" arrival="67.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="14.90" duration="53.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="12.83" rerouteNo="0" devices="tripinfo_cv16 fcd_cv16" vType="type4" speedFactor="1.09" vaporized=""/>
+    <tripinfo id="cv17" depart="16.00" departLane="inN_0" departPos="5.10" departSpeed="8.29" departDelay="1.80" arrival="69.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="12.86" duration="53.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="8.10" rerouteNo="0" devices="tripinfo_cv17 fcd_cv17" vType="type4" speedFactor="0.97" vaporized=""/>
+    <tripinfo id="cv13" depart="9.00" departLane="inS_0" departPos="5.10" departSpeed="4.95" departDelay="0.20" arrival="70.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="10.02" duration="61.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="4.81" rerouteNo="0" devices="tripinfo_cv13 fcd_cv13" vType="type4" speedFactor="0.77" vaporized=""/>
+    <tripinfo id="cv18" depart="18.00" departLane="inN_0" departPos="5.10" departSpeed="8.92" departDelay="3.40" arrival="70.00" arrivalLane="outS_0" arrivalPos="292.80" arrivalSpeed="15.37" duration="52.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="15.89" rerouteNo="0" devices="tripinfo_cv18 fcd_cv18" vType="type4" speedFactor="1.19" vaporized=""/>
+    <tripinfo id="cv14" depart="12.00" departLane="inS_0" departPos="5.10" departSpeed="9.16" departDelay="0.20" arrival="72.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="14.08" duration="60.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="22.53" rerouteNo="0" devices="tripinfo_cv14 fcd_cv14" vType="type4" speedFactor="1.17" vaporized=""/>
+    <tripinfo id="cv15" depart="13.00" departLane="inS_0" departPos="5.10" departSpeed="5.23" departDelay="1.20" arrival="73.00" arrivalLane="outN_0" arrivalPos="292.80" arrivalSpeed="12.55" duration="60.00" routeLength="594.90" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="14.07" rerouteNo="0" devices="tripinfo_cv15 fcd_cv15" vType="type4" speedFactor="0.93" vaporized=""/>
+    <tripinfo id="cv19" depart="17.00" departLane="inE_0" departPos="5.10" departSpeed="14.98" departDelay="0.60" arrival="74.00" arrivalLane="outW_0" arrivalPos="292.80" arrivalSpeed="14.62" duration="57.00" routeLength="594.90" waitingTime="9.00" waitingCount="1" stopTime="0.00" timeLoss="16.49" rerouteNo="0" devices="tripinfo_cv19 fcd_cv19" vType="type4" speedFactor="1.08" vaporized=""/>
+    <tripinfo id="cv3" depart="2.00" departLane="inW_0" departPos="5.10" departSpeed="12.22" departDelay="0.40" arrival="78.00" arrivalLane="outE_0" arrivalPos="292.80" arrivalSpeed="10.99" duration="76.00" routeLength="594.90" waitingTime="19.00" waitingCount="1" stopTime="0.00" timeLoss="27.18" rerouteNo="0" devices="tripinfo_cv3 fcd_cv3" vType="type4" speedFactor="0.88" vaporized=""/>
+</tripinfos>
