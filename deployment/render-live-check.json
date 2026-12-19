@@ -1,0 +1,38 @@
+{
+  "hosting_limits": {
+    "enabled": true,
+    "max_upload_mb": 50,
+    "max_clip_seconds": 15,
+    "retention_hours": 6,
+    "free_compute": true,
+    "source_available": true
+  },
+  "new_upload": "upload-e923d4dff80249028697ab9b320c9fb8",
+  "new_analysis": "damage-video-83f8a92189824ecf96d83ac383958fbb",
+  "frames": 6,
+  "summary": {
+    "unique_tracks": 1,
+    "candidate_damage_tracks": 1,
+    "severity_counts": {
+      "medium": 1
+    },
+    "elapsed_s": 29.25,
+    "frames": 6,
+    "frames_with_proposals": 6
+  },
+  "export": "report-eb8535e36b4a434a8fe4c4ab764e4f07",
+  "files_bytes": {
+    "summary.pdf": 50585,
+    "summary.docx": 38501,
+    "summary.csv": 149,
+    "vehicle-reports.zip": 1371303
+  },
+  "visitor_isolation": "passed",
+  "url": "https://intersection-vision-studio-tompi.onrender.com",
+  "checked_at": "2026-12-19T19:00:31.232381+00:00",
+  "fixture": "Licensed Pexels 3974558, first 3 seconds, 1280px, 10fps H.264",
+  "model_output_is_not_expert_ground_truth": true,
+  "positive_same_origin_requests": "passed",
+  "foreign_origin_rejected": true,
+  "over_limit_rejected": true
+}

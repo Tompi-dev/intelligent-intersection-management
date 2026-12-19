@@ -19,7 +19,7 @@
    if(candidate){el('dr-track').value=String(candidate.id);choose();}
    const demo=book.demo_source_ids.includes(active.result.source.id);el('dr-rk').checked=false;el('dr-rk').disabled=demo;
    el('dr-jurisdiction').textContent=demo?'Зарубежный публичный деморолик: нормы РК только для справки.':'Юрисдикция не определяется по формату номера; подтвердите место записи отдельно.';
-   el('dr-law-date').textContent=`Нормы проверены ${book.reviewed_at}. Статья 590 ч.5: 5 МРП; ч.6: 15 МРП только при установлении предусмотренных условий. Класс модели не заменяет доказательства. Документы и номера сохраняются локально.`;
+   el('dr-law-date').textContent=`Нормы проверены ${book.reviewed_at}. Статья 590 ч.5: 5 МРП; ч.6: 15 МРП только при установлении предусмотренных условий. Класс модели не заменяет доказательства. Документы и номера сохраняются на сервере приложения. В опубликованной версии файлы временные — скачайте нужные отчёты.`;
    el('dr-status').textContent='Отчёт сохраняет оценки модели, номер OCR, кадр и рекомендации. Для проверки номера используйте видимую табличку.';
    el('dr-one').disabled=el('dr-all').disabled=!candidate||busy;el('dr-downloads').innerHTML='';
   }catch(e){el('dr-status').textContent=e.message;}
